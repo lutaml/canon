@@ -41,13 +41,13 @@ comparison, testing, digital signatures, and human-readable output."
   # cross-language program's phase 4); canon runs on the leptris
   # adapter and is unaffected on CRuby. Owner call: forward-pin the
   # 0.6 series alongside lutaml-model (lutaml/lutaml-model#1062).
-  spec.add_dependency "moxml", "~> 0.6.32"
+  spec.add_dependency "moxml", "~> 0.6.34"
   spec.add_dependency "paint"
   spec.add_dependency "rainbow"
   spec.add_dependency "table_tennis"
   spec.add_dependency "thor", "~> 1.4"
   spec.add_dependency "unicode-name"
-  spec.add_dependency "yeptris", "~> 0.6.101"
+  spec.add_dependency "yeptris", "~> 0.6.104"
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = spec.homepage
