@@ -4,6 +4,11 @@ gem "jekyll", "~> 4.3"
 gem "jekyll-asciidoc"
 gem "just-the-docs"
 
+# Required explicitly on Ruby 3.4+ (removed from default gems)
+gem "bigdecimal"
+gem "base64"
+gem "csv"
+
 group :jekyll_plugins do
   gem "jekyll-seo-tag"
   gem "jekyll-sitemap"
