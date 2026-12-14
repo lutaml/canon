@@ -5,8 +5,8 @@ gem "jekyll-asciidoc"
 gem "just-the-docs"
 
 # Required explicitly on Ruby 3.4+ (removed from default gems)
-gem "bigdecimal"
 gem "base64"
+gem "bigdecimal"
 gem "csv"
 
 group :jekyll_plugins do
