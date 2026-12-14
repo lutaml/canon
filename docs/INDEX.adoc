@@ -42,21 +42,21 @@ Start with link:understanding/architecture[Architecture] to understand Canon's d
 === By Task
 
 **Format a document**::
-* link:getting-started/quick-start#formatting[Quick Start: Formatting]
-* link:interfaces/ruby-api/formatting[Ruby API: Formatting]
-* link:interfaces/cli/format-command[CLI: format command]
+* link:getting-started/quick-start/#quick-examples[Quick Start: Formatting]
+* link:interfaces/ruby-api/#formatting[Ruby API: Formatting]
+* link:interfaces/cli/#format-command[CLI: format command]
 
 **Compare documents**::
-* link:getting-started/quick-start#comparing[Quick Start: Comparing]
-* link:interfaces/ruby-api/comparison[Ruby API: Comparison]
-* link:interfaces/cli/diff-command[CLI: diff command]
+* link:getting-started/quick-start/#quick-examples[Quick Start: Comparing]
+* link:interfaces/ruby-api/#comparison[Ruby API: Comparison]
+* link:interfaces/cli/#diff-command[CLI: diff command]
 
 **Test XML generation**::
-* link:guides/testing-xml-generation[Guide: Testing XML Generation]
-* link:interfaces/rspec/matchers[RSpec Matchers]
+* link:guides/choosing-configuration/[Guide: Choosing Configuration]
+* link:interfaces/rspec/#basic-usage[RSpec Matchers]
 
 **Debug test failures**::
-* link:guides/debugging-test-failures[Guide: Debugging Test Failures]
+* link:interfaces/rspec/#verbose-output[Debugging Test Failures (Verbose Output)]
 * link:features/diff-formatting/character-visualization[Character Visualization]
 
 === By Format
@@ -77,9 +77,9 @@ Sorted keys, alias handling
 
 === Level 1: Get Started (5 minutes)
 
-. link:getting-started/installation[Install Canon]
+. link:interfaces/cli/#installation[Install Canon]
 . link:getting-started/quick-start[Try basic examples]
-. link:getting-started/core-concepts[Understand core concepts]
+. link:understanding/#key-concepts[Understand core concepts]
 
 === Level 2: Learn Interfaces (15 minutes)
 
@@ -93,19 +93,19 @@ Choose your interface:
 
 . link:understanding/architecture[Architecture overview]
 . link:understanding/algorithms/[Comparison algorithms]
-. link:understanding/diff-modes/[Diff output modes]
+. link:understanding/architecture/#diff-modes[Diff output modes]
 
 === Level 4: Master Features (1 hour)
 
 . link:features/match-options/[Match options and profiles]
 . link:features/configuration-profiles/[Configuration profiles] - YAML-based presets with element-level whitespace control
-. link:features/canonicalization/[Format-specific canonicalization]
+. link:understanding/formats/[Format-specific canonicalization]
 . link:features/diff-formatting/[Customizing diff output]
 
 === Level 5: Advanced Topics (As needed)
 
-* link:advanced/dom-diff-internals[DOM Diff Algorithm Details]
-* link:advanced/semantic-tree-diff-internals[Semantic Tree Diff Details]
+* link:understanding/algorithms/dom-diff/[DOM Diff Algorithm Details]
+* link:understanding/algorithms/semantic-tree-diff/[Semantic Tree Diff Details]
 * link:advanced/extending-canon[Extending Canon]
 
 == Popular Topics
@@ -113,7 +113,7 @@ Choose your interface:
 * link:reference/options-across-interfaces[Options Across Interfaces] - Same options in CLI, Ruby API, and RSpec
 * link:reference/environment-variables[Environment Variables] - Configure Canon via ENV variables
 * link:features/configuration-profiles/[Configuration Profiles] - YAML presets with element-level whitespace control
-* link:features/match-options/profiles[Match Profiles] - Pre-configured comparison strategies
+* link:understanding/architecture/#match-profiles[Match Profiles] - Pre-configured comparison strategies
 * link:features/diff-formatting/colors-and-symbols[Color-Coded Diffs] - Understanding diff output
 * link:features/environment-configuration/size-limits[Size Limits] - Preventing hangs on large files
 * link:reference/cli-options[CLI Options Reference] - Complete option listing
@@ -124,10 +124,10 @@ Choose your interface:
 link:https://github.com/lutaml/canon/issues[Report an issue on GitHub]
 
 **Have a question?**::
-Check link:reference/glossary[Glossary] or search this documentation
+Check link:reference/[Reference] or search this documentation
 
 **Want to contribute?**::
-See link:contributing[Contributing to Documentation]
+See link:https://github.com/lutaml/canon/tree/main/docs[Documentation source on GitHub]
 
 == What's New
 
