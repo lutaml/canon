@@ -23,8 +23,25 @@ module Canon
       autoload :Probe, "canon/xml/sax/probe"
 
       class << self
+        # A leading UTF-8 BOM is legal (XML 1.0 §2.2 / Annex F) and the
+        # DOM lane skips it, but the leptris SAX engine rejects it
+        # ("Expected '<' at top level"). The driver records the error
+        # instead of raising, so the builder would silently yield an
+        # empty tree — the nil-tree crash of canon#331 (TBX fixtures
+        # start with a BOM).
+        UTF8_BOM = "\xEF\xBB\xBF".b.freeze
+
+        def strip_bom(xml_string)
+          return xml_string unless xml_string.is_a?(String) &&
+            xml_string.encoding.ascii_compatible? &&
+            xml_string.byteslice(0, 3).b == UTF8_BOM
+
+          xml_string.byteslice(3..).force_encoding(xml_string.encoding)
+        end
+
         # Drive `builder` with the runtime's SAX engine.
         def parse(xml_string, builder)
+          xml_string = strip_bom(xml_string)
           if RUBY_ENGINE == "opal" || Canon::XmlParsing.moxml_adapter_name != :nokogiri
             MoxmlDriver.new(builder).parse(xml_string)
           else
@@ -38,6 +55,7 @@ module Canon
         # `xml_string` without building anything.
         def probe(xml_string)
           probe = Probe.new
+          xml_string = strip_bom(xml_string)
           if RUBY_ENGINE == "opal" || Canon::XmlParsing.moxml_adapter_name != :nokogiri
             MoxmlDriver.new(probe).parse(xml_string)
           else
