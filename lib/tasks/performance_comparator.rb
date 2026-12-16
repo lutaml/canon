@@ -84,10 +84,13 @@ class PerformanceComparator
     puts "#{DIM}Installing base bundle...#{CLEAR}"
     env = {
       "BUNDLE_GEMFILE" => File.join(base_clone_dir, "Gemfile"),
-      # ruby/setup-ruby preloads bundler/setup via RUBYOPT: the hook
-      # would resolve the base Gemfile (against the current bundle's
-      # installed gems) before `bundle install` can install it. Clear
-      # it for the install subprocess.
+      # `bundle exec` exports BUNDLER_SETUP (and RUBYOPT) so RubyGems
+      # auto-requires bundler/setup at boot: the hook would resolve the
+      # base Gemfile against the current bundle's installed gems before
+      # `bundle install` can install them (the leptris ~> 1.9.470 miss
+      # after the 1.10.0 floor crossing). Clear both for the install
+      # subprocess so bundler starts clean.
+      "BUNDLER_SETUP" => nil,
       "RUBYOPT" => nil,
     }
     stdout, stderr, status = Open3.capture3(env, "bundle", "install",
