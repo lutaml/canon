@@ -36,7 +36,7 @@ comparison, testing, digital signatures, and human-readable output."
   # platform (nokogiri has no prebuilt for aarch64-mingw-ucrt and friends).
   # Nokogiri is loaded lazily by Canon::NokogiriLoader, only for HTML
   # support and the CANON_XML_BACKEND=nokogiri engine.
-  spec.add_dependency "leptris", "~> 1.10.0"
+  spec.add_dependency "leptris", "~> 1.10.1"
   # moxml 0.6.0 removed the Opal surface (lutaml/moxml#516, the
   # cross-language program's phase 4); canon runs on the leptris
   # adapter and is unaffected on CRuby. Owner call: forward-pin the
