@@ -82,7 +82,14 @@ class PerformanceComparator
   # benchmarking it.
   def install_base_bundle
     puts "#{DIM}Installing base bundle...#{CLEAR}"
-    env = { "BUNDLE_GEMFILE" => File.join(base_clone_dir, "Gemfile") }
+    env = {
+      "BUNDLE_GEMFILE" => File.join(base_clone_dir, "Gemfile"),
+      # ruby/setup-ruby preloads bundler/setup via RUBYOPT: the hook
+      # would resolve the base Gemfile (against the current bundle's
+      # installed gems) before `bundle install` can install it. Clear
+      # it for the install subprocess.
+      "RUBYOPT" => nil,
+    }
     stdout, stderr, status = Open3.capture3(env, "bundle", "install",
                                             chdir: base_clone_dir)
     return if status.success?
