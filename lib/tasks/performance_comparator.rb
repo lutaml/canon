@@ -34,6 +34,7 @@ class PerformanceComparator
 
   def run
     clone_base
+    install_base_bundle
     current = best_of(REPO_ROOT, "current")
     base = best_of(base_clone_dir, "base (#{DEFAULT_BASE})")
     print_report(current, base)
@@ -71,6 +72,23 @@ class PerformanceComparator
     return if status.success?
 
     raise "git clone failed: #{err}\n#{out}"
+  end
+
+  # The base clone carries its own Gemfile: the current bundle's installed
+  # gem set only holds the current gemspec's resolved engines, so when
+  # the PR moves an engine floor line (the leptris 1.9 -> 1.10 minor,
+  # for example) the base's constraint cannot resolve from those locally
+  # installed gems. Install the base bundle explicitly before
+  # benchmarking it.
+  def install_base_bundle
+    puts "#{DIM}Installing base bundle...#{CLEAR}"
+    env = { "BUNDLE_GEMFILE" => File.join(base_clone_dir, "Gemfile") }
+    stdout, stderr, status = Open3.capture3(env, "bundle", "install",
+                                            chdir: base_clone_dir)
+    return if status.success?
+
+    raise "bundle install failed for base (#{DEFAULT_BASE}): " \
+          "#{stderr}\n#{stdout}"
   end
 
   def run_report(working_dir, label)
