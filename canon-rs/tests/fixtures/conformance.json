@@ -1,0 +1,1239 @@
+{
+  "xml_c14n": {
+    "attribute-order:false": {
+      "input": "<r b=\"2\" a=\"1\"/>",
+      "with_comments": false,
+      "canonical": "<r a=\"1\" b=\"2\"></r>",
+      "digest": "c26e858d13007de4510422bd23a80bd7fd6bababd661a242586896ab2fae7023"
+    },
+    "namespace-rewrite:false": {
+      "input": "<n:r xmlns:n=\"urn:n\" xmlns:m=\"urn:m\"><n:a m:k=\"v\"/></n:r>",
+      "with_comments": false,
+      "canonical": "<n:r xmlns:m=\"urn:m\" xmlns:n=\"urn:n\"><n:a m:k=\"v\"></n:a></n:r>",
+      "digest": "202f8ba33d850a2ece9658fa8e1daee4f8fedb738222609533bb6cefc33a551b"
+    },
+    "default-namespace-transition:false": {
+      "input": "<r xmlns=\"urn:x\"><a xmlns=\"urn:y\"/></r>",
+      "with_comments": false,
+      "canonical": "<r xmlns=\"urn:x\"><a xmlns=\"urn:y\"></a></r>",
+      "digest": "6e5734495fd6bd34a68210a8955fe82c775c9e2bdc22edf198c0461726bc5ecf"
+    },
+    "text-escape:false": {
+      "input": "<r>1 &lt; 2 &amp; 3</r>",
+      "with_comments": false,
+      "canonical": "<r>1 &lt; 2 &amp; 3</r>",
+      "digest": "14e79f1009648d64c06a441223145764470f26df50ded4d6c6c29038c5e81b75"
+    },
+    "cdata-to-text:false": {
+      "input": "<r><![CDATA[raw data]]><b/></r>",
+      "with_comments": false,
+      "canonical": "<r>raw data<b></b></r>",
+      "digest": "75f4d7e746b73f8fcd750511b227ecc90d64a2061adc5565b80b4c31982d7a77"
+    },
+    "entity-expanded:false": {
+      "input": "<r>a&lt;b&amp;c</r>",
+      "with_comments": false,
+      "canonical": "<r>a&lt;b&amp;c</r>",
+      "digest": "f5839c47ab7efd7caaaa2a617480875cdc6a49864194e50dc621f1c57c9b7583"
+    },
+    "empty-elements:false": {
+      "input": "<r><a/><b></b></r>",
+      "with_comments": false,
+      "canonical": "<r><a></a><b></b></r>",
+      "digest": "eacfbc7b1629d31d5d115eb7e1a0c9a50d8a6abd02d74ada81331477ff7485cd"
+    },
+    "whitespace-preserved:false": {
+      "input": "<r>  x  <a/>  y  </r>",
+      "with_comments": false,
+      "canonical": "<r>  x  <a></a>  y  </r>",
+      "digest": "4a20c9a1ce329fe453b095685ef1731c00f531f81d67fde0974eed2ae794e80e"
+    },
+    "attribute-quote:false": {
+      "input": "<r a='single \"double\"'/>",
+      "with_comments": false,
+      "canonical": "<r a=\"single &quot;double&quot;\"></r>",
+      "digest": "27611bb337b68ecc404d62e4727850b9daf85300700a037dda251524a41f7af1"
+    },
+    "utf8-high:false": {
+      "input": "<r>café — naïve</r>",
+      "with_comments": false,
+      "canonical": "<r>café — naïve</r>",
+      "digest": "6f84a79d24a27ea5e1b5adf91d47e35708cb2dd3c50e0fc0a06b531544c831c7"
+    },
+    "nested-default-namespaces:false": {
+      "input": "<r xmlns=\"urn:a\"><c:b xmlns:c=\"urn:c\"><d xmlns=\"urn:d\"/></c:b></r>",
+      "with_comments": false,
+      "canonical": "<r xmlns=\"urn:a\"><c:b xmlns:c=\"urn:c\"><d xmlns=\"urn:d\"></d></c:b></r>",
+      "digest": "7d049de9d95bca62ad2cc0b64d7154f6360c17907b6426a15db5dec0bf2bd5b1"
+    },
+    "mixed-attrs-and-namespaces:false": {
+      "input": "<r xmlns:p=\"urn:p\" p:a=\"1\" b=\"2\" xmlns:q=\"urn:q\" q:c=\"3\"/>",
+      "with_comments": false,
+      "canonical": "<r xmlns:p=\"urn:p\" xmlns:q=\"urn:q\" b=\"2\" p:a=\"1\" q:c=\"3\"></r>",
+      "digest": "4769aeef32c49138b6d3a92972d1006c8803ee59d398623ada32c624b4188721"
+    },
+    "default-namespace-undeclared:false": {
+      "input": "<root xmlns=\"http://example.com\"><child xmlns=\"\"/></root>",
+      "with_comments": false,
+      "canonical": "<root xmlns=\"http://example.com\"><child xmlns=\"\"></child></root>",
+      "digest": "074ab76b5f4fa3d6dfff2a46b6439179b8fbf22ccd01e1c8efbfc182badff63c"
+    },
+    "redundant-namespace-redeclaration:false": {
+      "input": "<root xmlns:a=\"http://a.com\"><child xmlns:a=\"http://a.com\"/></root>",
+      "with_comments": false,
+      "canonical": "<root xmlns:a=\"http://a.com\"><child></child></root>",
+      "digest": "1b76105cf8910296b7ab34498e560ed9b915c661b6901cef17c044b09a2680de"
+    },
+    "xml-namespace-omitted:false": {
+      "input": "<root xmlns:xml=\"http://www.w3.org/XML/1998/namespace\"/>",
+      "with_comments": false,
+      "canonical": "<root></root>",
+      "digest": "b71e4d17274636b97179ba2d97c742735b6510eb54f22893d3a2daff2ceb28db"
+    },
+    "empty-default-undeclaration-chain:false": {
+      "input": "<a xmlns=\"urn:foo\"><b xmlns=\"\"><c/></b></a>",
+      "with_comments": false,
+      "canonical": "<a xmlns=\"urn:foo\"><b xmlns=\"\"><c></c></b></a>",
+      "digest": "64571f5a98956b5144880fb4327920503226d46179e2323f21f14dd7529a0594"
+    },
+    "default-namespace-sorts-first:false": {
+      "input": "<root xmlns:z=\"urn:z\" xmlns=\"urn:def\" xmlns:a=\"urn:a\"/>",
+      "with_comments": false,
+      "canonical": "<root xmlns=\"urn:def\" xmlns:a=\"urn:a\" xmlns:z=\"urn:z\"></root>",
+      "digest": "45be9f550e37696ce7074479d53ca2153a5b10248a6e6e76dc780b70a02761fd"
+    },
+    "attribute-space-sorting:false": {
+      "input": "<e z=\"1\" a=\"2\" m=\"3\" x:n=\"4\" xmlns:x=\"urn:x\"/>",
+      "with_comments": false,
+      "canonical": "<e xmlns:x=\"urn:x\" a=\"2\" m=\"3\" z=\"1\" x:n=\"4\"></e>",
+      "digest": "c7db9d88bf1223cc2fec77e645c1f1d9c91e218caa19a2d97e3fd5a6fa2bd4f1"
+    },
+    "prefix-rebinding:false": {
+      "input": "<r xmlns:p=\"urn:1\"><p:a><b xmlns:p=\"urn:2\"><p:c/></b></p:a></r>",
+      "with_comments": false,
+      "canonical": "<r xmlns:p=\"urn:1\"><p:a><b xmlns:p=\"urn:2\"><p:c></p:c></b></p:a></r>",
+      "digest": "fbf096de2422b163d192c7fd84a5406a6f14d00efd1c98ac2f172b465c6e99bc"
+    },
+    "character-reference-cr-kept:false": {
+      "input": "<r>a&#xD;b&#xA;c</r>",
+      "with_comments": false,
+      "canonical": "<r>a&#xD;b\nc</r>",
+      "digest": "08417219a2f87080146ab5f6b90118a5fde78d42d89a4d1734da1f53858100b7"
+    },
+    "tab-in-attribute:false": {
+      "input": "<unicode><x y=\"&#9;\">z</x></unicode>",
+      "with_comments": false,
+      "canonical": "<unicode><x y=\"&#x9;\">z</x></unicode>",
+      "digest": "f480b92d3abf32791473f587d7dc4fb2023a51a1cb133c3f8badc0c1710dee00"
+    },
+    "xml-attributes:false": {
+      "input": "<r xml:lang=\"en\" xml:space=\"default\"><a xml:id=\"x1\"/></r>",
+      "with_comments": false,
+      "canonical": "<r xml:lang=\"en\" xml:space=\"default\"><a xml:id=\"x1\"></a></r>",
+      "digest": "331a502caea7fde4a84a9a64189316e9b91c4d16fba59dd2b0b686113fe4eccd"
+    },
+    "default-namespace-undeclare-and-redeclare:false": {
+      "input": "<doc xmlns=\"urn:a\"><e xmlns=\"\"/><e xmlns=\"urn:a\"/></doc>",
+      "with_comments": false,
+      "canonical": "<doc xmlns=\"urn:a\"><e xmlns=\"\"></e><e></e></doc>",
+      "digest": "d5ed44496a408d30cf4073f94289ed62f6e4a13896274ac2e07cdbcbb8c3881b"
+    },
+    "prefix-redeclaration-new-uri:false": {
+      "input": "<doc xmlns:m=\"urn:m\"><m:e xmlns:m=\"urn:m2\"/></doc>",
+      "with_comments": false,
+      "canonical": "<doc xmlns:m=\"urn:m\"><m:e xmlns:m=\"urn:m2\"></m:e></doc>",
+      "digest": "8a90091640d6b572dd7218a59569770dc112b78707f386245639dc9985247075"
+    },
+    "cdata-escaped-as-text:false": {
+      "input": "<doc><![CDATA[a < b]]>tail</doc>",
+      "with_comments": false,
+      "canonical": "<doc>a &lt; btail</doc>",
+      "digest": "bde50215ec04d0b8a7e3ebc4fdfd60c2871832cddb3dc977f6662436405c5bb7"
+    },
+    "attribute-escaping:false": {
+      "input": "<doc a=\"&lt;&amp;&quot;\">t &amp; u</doc>",
+      "with_comments": false,
+      "canonical": "<doc a=\"&lt;&amp;&quot;\">t &amp; u</doc>",
+      "digest": "0791f4acdb2e3bdfe3dd6d6f9b14050d514c11d70d8dcfb6570c14200ea0d1f4"
+    },
+    "explicit-empty-default-at-root:false": {
+      "input": "<r xmlns=\"\"><a/><inner xmlns=\"urn:i\"/></r>",
+      "with_comments": false,
+      "canonical": "<r xmlns=\"\"><a></a><inner xmlns=\"urn:i\"></inner></r>",
+      "digest": "5572a5dbbbca890642c034c2407a478be13fcd67d78ac16bef63b84f3059b9c6"
+    },
+    "unused-empty-default-declaration:false": {
+      "input": "<root xmlns=\"urn:a\"><e xmlns=\"\"/></root>",
+      "with_comments": false,
+      "canonical": "<root xmlns=\"urn:a\"><e xmlns=\"\"></e></root>",
+      "digest": "023499a504b10c6824fadbec5e9dd3e0df2ad045073cc3a6e8cea5b3ae3be440"
+    },
+    "empty-default-without-parent-default:false": {
+      "input": "<root><e xmlns=\"\"/></root>",
+      "with_comments": false,
+      "canonical": "<root><e xmlns=\"\"></e></root>",
+      "digest": "bc580c9618c96d1ba55d43bf6f86af9ee9464fa7ed19e70a9236dc7c4291ae95"
+    },
+    "whitespace-only-text-preserved:false": {
+      "input": "<r>\n  <a/>\n</r>",
+      "with_comments": false,
+      "canonical": "<r><a></a></r>",
+      "digest": "5b21927aeb9385d7f268b52b9053243dbbd1f512744fca4205d91f48a72b5d72"
+    },
+    "text-gt-escaped:false": {
+      "input": "<r>t &gt; w</r>",
+      "with_comments": false,
+      "canonical": "<r>t &gt; w</r>",
+      "digest": "8dc74f38db2703c24e65eddc41633203dabdeaf171901879135a97947ee0254a"
+    },
+    "attribute-gt-literal:false": {
+      "input": "<r a=\"a&gt;b\"/>",
+      "with_comments": false,
+      "canonical": "<r a=\"a>b\"></r>",
+      "digest": "3bd47dc597cf6cf5ecb6bd3af747a2ceb86d4b42baa74526569b40bbdec50d52"
+    },
+    "comment-in-element-dropped:false": {
+      "input": "<root><!-- comment --><a>1</a></root>",
+      "with_comments": false,
+      "canonical": "<root><a>1</a></root>",
+      "digest": "95b6b6677f2e62b38050556fad99aa5a0568ea10104205cc8cc276f4dd93549e"
+    },
+    "comment-in-element-kept:false": {
+      "input": "<root><!-- comment --><a>1</a></root>",
+      "with_comments": false,
+      "canonical": "<root><a>1</a></root>",
+      "digest": "95b6b6677f2e62b38050556fad99aa5a0568ea10104205cc8cc276f4dd93549e"
+    },
+    "comment-in-element-kept:true": {
+      "input": "<root><!-- comment --><a>1</a></root>",
+      "with_comments": true,
+      "canonical": "<root><!-- comment --><a>1</a></root>"
+    },
+    "comment-content-verbatim:false": {
+      "input": "<root><!-- &amp; <stuff> --></root>",
+      "with_comments": false,
+      "canonical": "<root></root>",
+      "digest": "b71e4d17274636b97179ba2d97c742735b6510eb54f22893d3a2daff2ceb28db"
+    },
+    "comment-content-verbatim:true": {
+      "input": "<root><!-- &amp; <stuff> --></root>",
+      "with_comments": true,
+      "canonical": "<root><!-- &amp; <stuff> --></root>"
+    },
+    "pi-without-data:false": {
+      "input": "<root><?pi?>x</root>",
+      "with_comments": false,
+      "canonical": "<root><?pi?>x</root>",
+      "digest": "6217d9e63ffeced1d1ff85fa56fb89633805b4fcf5bb13f7cb34fe9a86f7ccaa"
+    },
+    "pi-with-data:false": {
+      "input": "<root><?xml-stylesheet href=\"a.css\" type=\"text/css\"?>x</root>",
+      "with_comments": false,
+      "canonical": "<root><?xml-stylesheet href=\"a.css\" type=\"text/css\"?>x</root>",
+      "digest": "389cb3760c8544d23155a8ae80770f27591b2aed0e3b69ae3f17572cfbbbbbc2"
+    },
+    "document-level-pis-in-order:false": {
+      "input": "<?pi before?><root><?pi inner?></root><?pi after?>",
+      "with_comments": false,
+      "canonical": "<?pi before?>\n<root><?pi inner?></root>\n<?pi after?>",
+      "digest": "8bd29efae911bf05328a01bb16494feaaffa6aeb2c99d2c5950e1abe5e92eaaa"
+    },
+    "xml-declaration-omitted:false": {
+      "input": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><root/>",
+      "with_comments": false,
+      "canonical": "<root></root>",
+      "digest": "b71e4d17274636b97179ba2d97c742735b6510eb54f22893d3a2daff2ceb28db"
+    },
+    "comment-default:false": {
+      "input": "<root><!-- comment --><a>1</a></root>",
+      "with_comments": false,
+      "canonical": "<root><a>1</a></root>",
+      "digest": "95b6b6677f2e62b38050556fad99aa5a0568ea10104205cc8cc276f4dd93549e"
+    },
+    "comment-default:true": {
+      "input": "<root><!-- comment --><a>1</a></root>",
+      "with_comments": true,
+      "canonical": "<root><!-- comment --><a>1</a></root>"
+    },
+    "xml-space-preserve-blank:false": {
+      "input": "<r xml:space=\"preserve\">\n  <a/>\n</r>",
+      "with_comments": false,
+      "canonical": "<r xml:space=\"preserve\"><a></a></r>",
+      "digest": "c9b23865d59f88de3136b2fef81d12bd82b61c900b52590d21c86308e26647ab"
+    },
+    "cdata-whitespace:false": {
+      "input": "<r><![CDATA[   ]]></r>",
+      "with_comments": false,
+      "canonical": "<r>   </r>",
+      "digest": "c852df4e242b42f911e4efa81c14ccc3cc38015d5aa55223e056f37bd06c8ee3"
+    },
+    "blank-between-comment:false": {
+      "input": "<r>\n<!-- c -->\n<a/>\n</r>",
+      "with_comments": false,
+      "canonical": "<r><a></a></r>",
+      "digest": "5b21927aeb9385d7f268b52b9053243dbbd1f512744fca4205d91f48a72b5d72"
+    },
+    "w3c-example-3.3": {
+      "input": "<!DOCTYPE doc [<!ATTLIST e9 attr CDATA \"default\">]>\n<doc>\n   <e1   />\n   <e2   ></e2>\n   <e3   name = \"elem3\"   id=\"elem3\"   />\n   <e4   name=\"elem4\"   id=\"elem4\"   ></e4>\n   <e5 a:attr=\"out\" b:attr=\"sorted\" attr2=\"all\" attr=\"I'm\"\n      xmlns:b=\"http://www.ietf.org\"\n      xmlns:a=\"http://www.w3.org\"\n      xmlns=\"http://example.org\"/>\n   <e6 xmlns=\"\" xmlns:a=\"http://www.w3.org\">\n      <e7 xmlns=\"http://www.ietf.org\">\n         <e8 xmlns=\"\" xmlns:a=\"http://www.w3.org\">\n            <e9 xmlns=\"\" xmlns:a=\"http://www.ietf.org\"/>\n         </e8>\n      </e7>\n   </e6>\n</doc>\n",
+      "with_comments": false,
+      "canonical": "<doc><e1></e1><e2></e2><e3 id=\"elem3\" name=\"elem3\"></e3><e4 id=\"elem4\" name=\"elem4\"></e4><e5 xmlns=\"http://example.org\" xmlns:a=\"http://www.w3.org\" xmlns:b=\"http://www.ietf.org\" attr=\"I'm\" attr2=\"all\" b:attr=\"sorted\" a:attr=\"out\"></e5><e6 xmlns=\"\" xmlns:a=\"http://www.w3.org\"><e7 xmlns=\"http://www.ietf.org\"><e8 xmlns=\"\"><e9 xmlns:a=\"http://www.ietf.org\"></e9></e8></e7></e6></doc>",
+      "digest": "80217a250e19881ad9f00594470cff262ed86de40f784fe0b7bd888d998dbab5"
+    },
+    "relative-uri-error": {
+      "input": "<root xmlns:bad=\"relative/uri\"/>",
+      "with_comments": false,
+      "error": true
+    }
+  },
+  "digest_stability": {
+    "xml": {
+      "doc": "<library><book id=\"b1\"><title>Alpha</title><author>Zed</author></book><book id=\"b2\"><title>Beta</title></book></library>",
+      "digest": "13ede3b15b4c588ac41b7ee4ea5f9653ee1a99ca9ab8b2a71758e7ed44d111ac"
+    },
+    "yaml": {
+      "doc": "library:\n  books:\n    - title: Alpha\n      author: Zed\n    - title: Beta\n",
+      "digest": "4f5c4f75df7167f97b86faa0e27160893335a45041d7f2e6336b81b99107da72"
+    },
+    "json": {
+      "doc": "{\"library\":{\"books\":[{\"title\":\"Alpha\",\"author\":\"Zed\"},{\"title\":\"Beta\"}]}}",
+      "digest": "d0b93212e688f9d3358f56fe477c58c22cd134127f09e2a4c2943d885f363a59"
+    }
+  },
+  "jcs": {
+    "rfc8785-example": {
+      "input": "{\n  \"numbers\": [333333333.33333329, 1E30, 4.50, 2e-3, 0.000000000000000000000000001],\n  \"string\": \"\\u20ac$\\u000F\\u000aA'\\u0042\\u0022\\u005c\\\\\\\"/\",\n  \"literals\": [null, true, false]\n}\n",
+      "canonical": "{\"literals\":[null,true,false],\"numbers\":[333333333.3333333,1e+30,4.5,0.002,1e-27],\"string\":\"€$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"}"
+    },
+    "numbers": {
+      "input": "[0, -0.0, 0.1, -0.1, 1.0, -1.0, 123.456, 0.000001, 1e-7, 1e20, 1e21, 1e-27, 333333333.33333329, 2e-3, 4.50, 1.2345678901234568e21]",
+      "canonical": "[0,0,0.1,-0.1,1,-1,123.456,0.000001,1e-7,100000000000000000000,1e+21,1e-27,333333333.3333333,0.002,4.5,1.2345678901234568e+21]"
+    },
+    "astral-keys": {
+      "input": "{\"\\u{10000}\":1,\"\\u{fffd}\":2}",
+      "error": "JSON::ParserError"
+    },
+    "pi-key": {
+      "input": "{\"π\":1,\"e\":2}",
+      "canonical": "{\"e\":2,\"π\":1}"
+    },
+    "escapes": {
+      "input": "{\"quote\":\"\\\"\",\"backslash\":\"\\\\\",\"backspace\":\"\\b\",\"tab\":\"\\t\",\"newline\":\"\\n\",\"formfeed\":\"\\f\",\"cr\":\"\\r\",\"us\":\"\\u001F\",\"del\":\"\\u007F\"}",
+      "canonical": "{\"backslash\":\"\\\\\",\"backspace\":\"\\b\",\"cr\":\"\\r\",\"del\":\"\",\"formfeed\":\"\\f\",\"newline\":\"\\n\",\"quote\":\"\\\"\",\"tab\":\"\\t\",\"us\":\"\\u001f\"}"
+    },
+    "idempotent-1": {
+      "input": "{\"a\":1,\"b\":[true,null],\"c\":{\"d\":\"e\"}}",
+      "canonical": "{\"a\":1,\"b\":[true,null],\"c\":{\"d\":\"e\"}}"
+    },
+    "idempotent-2": {
+      "input": "[1,2,3]",
+      "canonical": "[1,2,3]"
+    },
+    "idempotent-3": {
+      "input": "{\"unicode\":\"héllo 日本語 ✓\",\"astral\":\"😀\"}",
+      "canonical": "{\"astral\":\"😀\",\"unicode\":\"héllo 日本語 ✓\"}"
+    },
+    "empty-object": {
+      "input": "{}",
+      "canonical": "{}"
+    },
+    "empty-array": {
+      "input": "[]",
+      "canonical": "[]"
+    },
+    "reject-big-int": {
+      "input": "[9007199254740993]",
+      "error": "Canon::Json::JCS::Error"
+    },
+    "reject-too-big-float": {
+      "input": "[1e400]",
+      "error": "Canon::Json::JCS::Error"
+    },
+    "reject-duplicate": {
+      "input": "{\"a\":1,\"a\":2}",
+      "error": "JSON::ParserError"
+    },
+    "reject-lone-surrogate": {
+      "input": "[\"\\ud800\"]",
+      "error": "JSON::ParserError"
+    }
+  },
+  "json_formatter": {
+    "0": {
+      "input": "{\"b\":2,\"a\":1}",
+      "form": "{\n  \"a\": 1,\n  \"b\": 2\n}",
+      "digest": "c81ded0f93b4c797225630516d7e3e02ada5e65cd20b7e91736767d4496793d3"
+    },
+    "1": {
+      "input": "{\"a\":1,\"b\":[1,2]}",
+      "form": "{\n  \"a\": 1,\n  \"b\": [\n    1,\n    2\n  ]\n}",
+      "digest": "3d7e3090834ae75ffb838a5d2a2085b9cbb9bfe4b1cb502f52256f9a003b99d9"
+    },
+    "2": {
+      "input": "{ \"b\" : [ 1, 2 ], \"a\" : 1 }",
+      "form": "{\n  \"a\": 1,\n  \"b\": [\n    1,\n    2\n  ]\n}",
+      "digest": "3d7e3090834ae75ffb838a5d2a2085b9cbb9bfe4b1cb502f52256f9a003b99d9"
+    },
+    "3": {
+      "input": "{\"z\":3,\"a\":1,\"nested\":{\"z\":3,\"a\":1},\"b\":2}",
+      "form": "{\n  \"a\": 1,\n  \"b\": 2,\n  \"nested\": {\n    \"a\": 1,\n    \"z\": 3\n  },\n  \"z\": 3\n}",
+      "digest": "4b6b93028101887d26a822a7726a281255216ae6bd55d94a135464815424c0c6"
+    },
+    "4": {
+      "input": "{\"a\":[],\"b\":{},\"c\":[1,{\"d\":2}],\"e\":1.0,\"f\":1e20,\"g\":\"é\\n\\u0001\"}",
+      "form": "{\n  \"a\": [],\n  \"b\": {},\n  \"c\": [\n    1,\n    {\n      \"d\": 2\n    }\n  ],\n  \"e\": 1.0,\n  \"f\": 1e+20,\n  \"g\": \"é\\n\\u0001\"\n}",
+      "digest": "b2c00bfc54945723d6be1022bc4513b7cd8ea7583366c008fdf8328d4f34f770"
+    },
+    "5": {
+      "input": "[]",
+      "form": "[]",
+      "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "6": {
+      "input": "{}",
+      "form": "{}",
+      "digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "7": {
+      "input": "1",
+      "form": "1",
+      "digest": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    "8": {
+      "input": "\"test\"",
+      "form": "\"test\"",
+      "digest": "4d967a30111bf29f0eba01c448b375c1629b2fed01cdfcc3aed91f1b57d5dd5e"
+    },
+    "9": {
+      "input": "null",
+      "form": "null",
+      "digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "10": {
+      "input": "true",
+      "form": "true",
+      "digest": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    },
+    "11": {
+      "input": "[1,2,3]",
+      "form": "[\n  1,\n  2,\n  3\n]",
+      "digest": "ee72f3be878d91cad8432a95515038c2649e8f04ff3e72f9188712694a8d785f"
+    },
+    "12": {
+      "input": "{\"library\":{\"books\":[{\"title\":\"Alpha\",\"author\":\"Zed\"},{\"title\":\"Beta\"}]}}",
+      "form": "{\n  \"library\": {\n    \"books\": [\n      {\n        \"author\": \"Zed\",\n        \"title\": \"Alpha\"\n      },\n      {\n        \"title\": \"Beta\"\n      }\n    ]\n  }\n}",
+      "digest": "d0b93212e688f9d3358f56fe477c58c22cd134127f09e2a4c2943d885f363a59"
+    }
+  },
+  "yaml_canon": {
+    "sample-raw": {
+      "input": "---\nz_key: value3\na_key: value1\nnested:\n  z_nested_key: nested_value3\n  a_nested_key: nested_value1\narray:\n  - z_item: z_value\n    a_item: a_value\n  - second_item: value\nb_key: value2\n",
+      "form": "---\na_key: value1\narray:\n- a_item: a_value\n  z_item: z_value\n- second_item: value\nb_key: value2\nnested:\n  a_nested_key: nested_value1\n  z_nested_key: nested_value3\nz_key: value3\n",
+      "digest": "6a7e2c4dda8654e0205e2898951c9e213455420fcc4bf4b84acf6fb81a4c81fd"
+    },
+    "sorted-simple": {
+      "input": "z: 3\na: 1\nnested:\n  z: 3\n  a: 1\nb: 2\n",
+      "form": "---\na: 1\nb: 2\nnested:\n  a: 1\n  z: 3\nz: 3\n",
+      "digest": "2f4779203c17d50627a23012a66d7657b16ac72b8ba4f64f39fb56ae5d81126c"
+    },
+    "scalars-raw": {
+      "input": "k_y: \"y\"\nk_yes: yes\nk_true: true\nk_null: null\nk_num: 1\nk_float: 1.0\nk_exp: 1e3\nk_colon: \"a: b\"\nk_hash: a#b\nk_lead_hash: \"#a\"\nk_dash: \"- a\"\nk_hello: hello world\nk_multi: |\n  hello\n  world\nk_multi_strip: |-\n  hello\n  world\nk_lead: \" lead\"\nk_trail: \"trail \"\nk_quote: 'a\"b'\nk_apos: \"a'b\"\nk_empty: \"\"\nk_unicode: \"é\"\nk_dashes: \"---\"\nk_dots: \"...\"\nk_comma: \", \"\nk_bracket: \"[x]\"\nk_brace: \"{x}\"\nk_at: \"@x\"\nk_percent: \"%x\"\nk_bang: \"!x\"\nk_amp: \"&x\"\nk_star: \"*x\"\nk_pipe: \"|x\"\nk_gt: \">x\"\nk_colon_end: \"x:\"\nk_space_hash: \"x #y\"\nk_hash_mid: foo#bar\nk_Null: \"Null\"\nk_Yes: \"Yes\"\nk_NO: \"NO\"\nk_Off: \"Off\"\nk_symbol: :foo\n",
+      "form": "---\nk_NO: 'NO'\nk_Null: 'Null'\nk_Off: 'Off'\nk_Yes: 'Yes'\nk_amp: \"&x\"\nk_apos: a'b\nk_at: \"@x\"\nk_bang: \"!x\"\nk_brace: \"{x}\"\nk_bracket: \"[x]\"\nk_colon: 'a: b'\nk_colon_end: 'x:'\nk_comma: \", \"\nk_dash: \"- a\"\nk_dashes: \"---\"\nk_dots: \"...\"\nk_empty: ''\nk_exp: 1e3\nk_float: 1.0\nk_gt: \">x\"\nk_hash: a#b\nk_hash_mid: foo#bar\nk_hello: hello world\nk_lead: \" lead\"\nk_lead_hash: \"#a\"\nk_multi: |\n  hello\n  world\nk_multi_strip: |-\n  hello\n  world\nk_null:\nk_num: 1\nk_percent: \"%x\"\nk_pipe: \"|x\"\nk_quote: a\"b\nk_space_hash: 'x #y'\nk_star: \"*x\"\nk_symbol: :foo\nk_trail: 'trail '\nk_true: true\nk_unicode: é\nk_y: \"y\"\nk_yes: true\n",
+      "digest": "a151482120d226f5aa2b208443a5018a1c1c456993b74e9d1d107744bbedd149"
+    },
+    "nums": {
+      "input": "a: [1, -0.0, 1.0, 1e3, 1e20, 1e-7, 0.001, 1.2345e-05, 123456789012345.0, 1e15, 1e-5]\n",
+      "form": "---\na:\n- 1\n- -0.0\n- 1.0\n- 1e3\n- 1e20\n- 1e-7\n- 0.001\n- 1.2345e-05\n- 123456789012345.0\n- 1e15\n- 1e-5\n",
+      "digest": "33738c25aae005fd0b7c127253a6763fe540b0b9ea2b9419dde48893d4a36e20"
+    },
+    "nested": {
+      "input": "a:\n  b:\n    - 1\n    - c: 2\nx: [[1, 2], [3]]\nb:\n  c:\n    - d: 1\n",
+      "form": "---\na:\n  b:\n  - 1\n  - c: 2\nb:\n  c:\n  - d: 1\nx:\n- - 1\n  - 2\n- - 3\n",
+      "digest": "8e4e472824abc0a81876d92ee109545c30e4ad6cf85dd8d98e94e84e9e0452fe"
+    },
+    "hetero-keys": {
+      "input": "1: one\ntrue: yes\n\"1\": str\nnull: nilv\n2.5: float\n:foo: sym\n",
+      "form": "---\n2.5: float\n1: one\n! '': nilv\n'1': str\n:foo: sym\ntrue: true\n",
+      "digest": "6e693c4e7d4dab76f5d5c8bc6f5c56b3c9d23c530e8223b3121d24426aa7b546"
+    },
+    "empty-collections": {
+      "input": "a: {}\nb: []\nc:\n",
+      "form": "---\na: {}\nb: []\nc:\n",
+      "digest": "0f6b315d9efbe994b62d8967465f65364d1888d835c71b7e5308e9a2d3e8b08d"
+    },
+    "merge": {
+      "input": "base: &base\n  a: 1\n  b: 2\nderived:\n  <<: *base\n  b: 3\n",
+      "form": "---\nbase:\n  a: 1\n  b: 2\nderived:\n  a: 1\n  b: 3\n",
+      "digest": "9ef98648664b904a230926edf6c8f0c1d21dd3f605a8c40546c820730ba7a75a"
+    },
+    "aliases": {
+      "input": "base: &base\n  a: 1\nderived: *base\n",
+      "form": "---\nbase:\n  a: 1\nderived:\n  a: 1\n",
+      "digest": "fa2196ce5de8a710dc1ec35749f15e0594a3676dcb8c0cc3eea65da419a24538"
+    },
+    "bools": {
+      "input": "a: yes\nb: no\nc: on\nd: off\ne: TRUE\nf: False\n",
+      "form": "---\na: true\nb: false\nc: true\nd: false\ne: true\nf: false\n",
+      "digest": "7848c0a3b9298d339dba61a73d54d49ad725b7e0093d59caa79ad7809cdcd1ae"
+    },
+    "ints": {
+      "input": "a: 0x10\nb: 010\nc: 1_000\nd: 1:20\ne: 1:20:30\nf: 08\n",
+      "form": "---\na: 16\nb: 8\nc: 1000\nd: 4800\ne: 4830\nf: '08'\n",
+      "digest": "1ef4033447ee5abe39c8237496c232c037ca934080d0d63dd8cf67cfbf913144"
+    },
+    "floats": {
+      "input": "a: 1.5\nb: .5\nc: 5.\nd: .inf\ne: -.inf\nf: 1.0e+3\ng: 1.0e3\n",
+      "form": "---\na: 1.5\nb: 0.5\nc: 5.0\nd: .inf\ne: -.inf\nf: 1000.0\ng: '1.0e3'\n",
+      "digest": "7f8d02ca63a14d22e8fe547b0544fd06e4a6311e0220013b47bf3d8351968c58"
+    },
+    "date-symbol": {
+      "input": "d: 2020-01-02\ns: :foo\n",
+      "form": "---\nd: 2020-01-02\ns: :foo\n",
+      "digest": "5c19ac34de21ef1cf5c4ef0e6dcdad6634a3c1f5caf2e60b8d3ac4a8f96f99a7"
+    },
+    "empty-doc": {
+      "input": "",
+      "form": "--- \n",
+      "digest": "d85115d3323b09b9ca03f3fdaa70b5e9335ddb003427cdbe54c7aab625fca5e3"
+    },
+    "root-seq": {
+      "input": "- 3\n- 1\n- 2\n",
+      "form": "---\n- 3\n- 1\n- 2\n",
+      "digest": "50a752b4181e5e51e8a66f722022850f8410a3664cabdd6e25d962566ab22882"
+    },
+    "root-scalar": {
+      "input": "hello\n",
+      "form": "--- hello\n",
+      "digest": "3adf69068cf4cd111f913d63cbabb52b0ab6ca65781ba9033e5b0f82089ea74b"
+    },
+    "duplicate-keys": {
+      "input": "a: 1\na: 2\n",
+      "form": "---\na: 2\n",
+      "digest": "727b0924b3805f0fc964905608248d97bbe1eae7a44aa12042f6bb1a9d1539b5"
+    },
+    "bad-yaml": {
+      "input": "a: [1, 2\n",
+      "error": "Canon::ValidationError"
+    }
+  },
+  "xml_equivalence": {
+    "identical": {
+      "a": "<root><item>Test</item></root>",
+      "b": "<root><item>Test</item></root>",
+      "results": {
+        "default": true,
+        "strict": true,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "element-diff": {
+      "a": "<root><item>Test</item></root>",
+      "b": "<root><other>Test</other></root>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "text-diff": {
+      "a": "<root><item>Test 1</item></root>",
+      "b": "<root><item>Test 2</item></root>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "text-ws": {
+      "a": "<root><item>Test   Content</item></root>",
+      "b": "<root><item>Test Content</item></root>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "structural-ws": {
+      "a": "<root><item>Test</item></root>",
+      "b": "<root>\n  <item>Test</item>\n</root>",
+      "results": {
+        "default": true,
+        "strict": true,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "attr-ws": {
+      "a": "<root attr=\"  value  \"/>",
+      "b": "<root attr=\"value\"/>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": false,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "attr-order": {
+      "a": "<root a=\"1\" b=\"2\"/>",
+      "b": "<root b=\"2\" a=\"1\"/>",
+      "results": {
+        "default": true,
+        "strict": false,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "attr-value": {
+      "a": "<root a=\"1\"/>",
+      "b": "<root a=\"2\"/>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "attr-missing": {
+      "a": "<root a=\"1\" b=\"2\"/>",
+      "b": "<root a=\"1\"/>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "comment-present": {
+      "a": "<root><!-- comment --><item>Test</item></root>",
+      "b": "<root><item>Test</item></root>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "comment-content": {
+      "a": "<root><!-- one --><item>Test</item></root>",
+      "b": "<root><!-- two --><item>Test</item></root>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "element-reorder": {
+      "a": "<r><a/><b/></r>",
+      "b": "<r><b/><a/></r>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": false,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "element-reorder-ids": {
+      "a": "<r><a id=\"1\"/><b id=\"2\"/></r>",
+      "b": "<r><b id=\"2\"/><a id=\"1\"/></r>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": false,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "ns-prefix-rename": {
+      "a": "<r xmlns:ns=\"http://x\"><ns:e t=\"u\">t</ns:e></r>",
+      "b": "<r xmlns:m=\"http://x\"><m:e t=\"u\">t</m:e></r>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": false,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "ns-other-uri": {
+      "a": "<r xmlns:ns=\"http://x\"><ns:e>t</ns:e></r>",
+      "b": "<r xmlns:ns=\"http://OTHER\"><ns:e>t</ns:e></r>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "ns-redundant-child": {
+      "a": "<a xmlns:p=\"urn:u\"><b xmlns:p=\"urn:u\"/></a>",
+      "b": "<a xmlns:p=\"urn:u\"><b/></a>",
+      "results": {
+        "default": true,
+        "strict": true,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "ns-missing-root": {
+      "a": "<a xmlns:p=\"urn:u\"><b/></a>",
+      "b": "<a><b/></a>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "ns-default-vs-prefix": {
+      "a": "<SamplePrefixedNamespacedModel xmlns=\"http://example.com/foo\"><bar:Name xmlns:bar=\"http://example.com/bar\">John Doe</bar:Name></SamplePrefixedNamespacedModel>",
+      "b": "<SamplePrefixedNamespacedModel xmlns:foo=\"http://example.com/foo\" xmlns:bar=\"http://example.com/bar\"><bar:Name>John Doe</bar:Name></SamplePrefixedNamespacedModel>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "xml-space-blank": {
+      "a": "<root xml:space='preserve'>\n  <text>Hello</text>\n</root>",
+      "b": "<root xml:space='preserve'><text>Hello</text></root>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "entity-eq": {
+      "a": "<r>a &amp; b</r>",
+      "b": "<r>a &#38; b</r>",
+      "results": {
+        "default": true,
+        "strict": true,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "cdata-vs-text": {
+      "a": "<r><![CDATA[a < b]]></r>",
+      "b": "<r>a &lt; b</r>",
+      "results": {
+        "default": true,
+        "strict": true,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "empty-element-form": {
+      "a": "<r><a/></r>",
+      "b": "<r><a /></r>",
+      "results": {
+        "default": true,
+        "strict": true,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "pi-content": {
+      "a": "<r><?pi one?></r>",
+      "b": "<r><?pi two?></r>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "mixed-ws-adjacent": {
+      "a": "<r><a/>x</r>",
+      "b": "<r><a/> x</r>",
+      "results": {
+        "default": false,
+        "strict": false,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "empty-vs-self-close-root": {
+      "a": "<r/>",
+      "b": "<r></r>",
+      "results": {
+        "default": true,
+        "strict": true,
+        "rendered": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    }
+  },
+  "yaml_equivalence": {
+    "key-order": {
+      "a": "a: 1\nb: 2",
+      "b": "b: 2\na: 1",
+      "results": {
+        "default": true,
+        "strict": false,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "value-diff": {
+      "a": "a: 1",
+      "b": "a: 2",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "missing-key": {
+      "a": "a: 1\nb: 2",
+      "b": "a: 1",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "array-order": {
+      "a": "- 1\n- 2",
+      "b": "- 2\n- 1",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "array-len": {
+      "a": "- 1\n- 2",
+      "b": "- 1",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "nested": {
+      "a": "a:\n  b: 1",
+      "b": "a:\n  b: 2",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "int-vs-string": {
+      "a": "a: 1",
+      "b": "a: \"1\"",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "int-vs-float-nested": {
+      "a": "a: 1",
+      "b": "a: 1.0",
+      "results": {
+        "default": true,
+        "strict": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "int-vs-float-top": {
+      "a": "1",
+      "b": "1.0",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "bool-forms": {
+      "a": "a: yes",
+      "b": "a: true",
+      "results": {
+        "default": true,
+        "strict": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "int-forms": {
+      "a": "a: 1_000",
+      "b": "a: 1000",
+      "results": {
+        "default": true,
+        "strict": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "null-forms": {
+      "a": "a: null",
+      "b": "a: ~",
+      "results": {
+        "default": true,
+        "strict": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "anchors-merge": {
+      "a": "base: &base\n  a: 1\nderived:\n  <<: *base",
+      "b": "base:\n  a: 1\nderived:\n  a: 1",
+      "results": {
+        "default": true,
+        "strict": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "array-of-maps": {
+      "a": "- a: 1\n  b: [1, 2]\n- c: 3",
+      "b": "- a: 1\n  b: [1, 2]\n- c: 3",
+      "results": {
+        "default": true,
+        "strict": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "float-forms": {
+      "a": "a: 1.0e+3",
+      "b": "a: 1000.0",
+      "results": {
+        "default": true,
+        "strict": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    }
+  },
+  "json_equivalence": {
+    "key-order": {
+      "a": "{\"a\":1,\"b\":2}",
+      "b": "{\"b\":2,\"a\":1}",
+      "results": {
+        "default": true,
+        "strict": false,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "value-diff": {
+      "a": "{\"a\":1}",
+      "b": "{\"a\":2}",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "missing-key": {
+      "a": "{\"a\":1,\"b\":2}",
+      "b": "{\"a\":1}",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "array-order": {
+      "a": "[1,2]",
+      "b": "[2,1]",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "array-len": {
+      "a": "[1,2]",
+      "b": "[1]",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "nested": {
+      "a": "{\"a\":{\"b\":1}}",
+      "b": "{\"a\":{\"b\":2}}",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "int-vs-string": {
+      "a": "{\"a\":1}",
+      "b": "{\"a\":\"1\"}",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "int-vs-float-nested": {
+      "a": "{\"a\":1}",
+      "b": "{\"a\":1.0}",
+      "results": {
+        "default": true,
+        "strict": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "int-vs-float-top": {
+      "a": "1",
+      "b": "1.0",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    },
+    "string-escape": {
+      "a": "{\"a\":\"\\u0041\"}",
+      "b": "{\"a\":\"A\"}",
+      "results": {
+        "default": true,
+        "strict": true,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "whitespace": {
+      "a": "{\"a\":1,\"b\":[1,2]}",
+      "b": "{ \"b\" : [ 1, 2 ], \"a\" : 1 }",
+      "results": {
+        "default": true,
+        "strict": false,
+        "spec_friendly": true,
+        "content_only": true
+      }
+    },
+    "types": {
+      "a": "{\"a\":1}",
+      "b": "[\"a\"]",
+      "results": {
+        "default": false,
+        "strict": false,
+        "spec_friendly": false,
+        "content_only": false
+      }
+    }
+  },
+  "json_diffs": {
+    "value": {
+      "a": "{\"key\":\"value1\"}",
+      "b": "{\"key\":\"value2\"}",
+      "profile": "default",
+      "equivalent": false,
+      "differences": [
+        {
+          "path": "key",
+          "code": "unequal_primitives",
+          "dimension": null
+        }
+      ]
+    },
+    "missing": {
+      "a": "{\"key1\":\"value\",\"key2\":\"value\"}",
+      "b": "{\"key1\":\"value\"}",
+      "profile": "default",
+      "equivalent": false,
+      "differences": [
+        {
+          "path": "key2",
+          "code": "missing_hash_key",
+          "dimension": null
+        }
+      ]
+    },
+    "array": {
+      "a": "[1,2,3]",
+      "b": "[1,9,3]",
+      "profile": "default",
+      "equivalent": false,
+      "differences": [
+        {
+          "path": "[1]",
+          "code": "unequal_primitives",
+          "dimension": null
+        }
+      ]
+    },
+    "nested": {
+      "a": "{\"outer\":{\"inner\":1}}",
+      "b": "{\"outer\":{\"inner\":2}}",
+      "profile": "default",
+      "equivalent": false,
+      "differences": [
+        {
+          "path": "outer.inner",
+          "code": "unequal_primitives",
+          "dimension": null
+        }
+      ]
+    },
+    "key-order-strict": {
+      "a": "{\"a\":1,\"b\":2}",
+      "b": "{\"b\":2,\"a\":1}",
+      "profile": "strict",
+      "equivalent": false,
+      "differences": [
+        {
+          "path": "(key order)",
+          "code": "unequal_hash_key_order",
+          "dimension": null
+        }
+      ]
+    },
+    "multi": {
+      "a": "{\"a\":1,\"b\":2,\"c\":3}",
+      "b": "{\"a\":1,\"b\":9,\"d\":4}",
+      "profile": "default",
+      "equivalent": false,
+      "differences": [
+        {
+          "path": "c",
+          "code": "missing_hash_key",
+          "dimension": null
+        },
+        {
+          "path": "d",
+          "code": "missing_hash_key",
+          "dimension": null
+        },
+        {
+          "path": "b",
+          "code": "unequal_primitives",
+          "dimension": null
+        }
+      ]
+    },
+    "type": {
+      "a": "{\"a\":1}",
+      "b": "{\"a\":\"1\"}",
+      "profile": "default",
+      "equivalent": false,
+      "differences": [
+        {
+          "path": "a",
+          "code": "unequal_types",
+          "dimension": null
+        }
+      ]
+    }
+  },
+  "yaml_diffs": {
+    "value": {
+      "a": "key: value1",
+      "b": "key: value2",
+      "profile": "default",
+      "equivalent": false,
+      "differences": [
+        {
+          "path": "key",
+          "code": "unequal_primitives",
+          "dimension": null
+        }
+      ]
+    },
+    "missing": {
+      "a": "key1: value\nkey2: value",
+      "b": "key1: value",
+      "profile": "default",
+      "equivalent": false,
+      "differences": [
+        {
+          "path": "key2",
+          "code": "missing_hash_key",
+          "dimension": null
+        }
+      ]
+    },
+    "array": {
+      "a": "- 1\n- 2\n- 3",
+      "b": "- 1\n- 9\n- 3",
+      "profile": "default",
+      "equivalent": false,
+      "differences": [
+        {
+          "path": "[1]",
+          "code": "unequal_primitives",
+          "dimension": null
+        }
+      ]
+    },
+    "nested": {
+      "a": "outer:\n  inner: 1",
+      "b": "outer:\n  inner: 2",
+      "profile": "default",
+      "equivalent": false,
+      "differences": [
+        {
+          "path": "outer.inner",
+          "code": "unequal_primitives",
+          "dimension": null
+        }
+      ]
+    },
+    "key-order-strict": {
+      "a": "a: 1\nb: 2",
+      "b": "b: 2\na: 1",
+      "profile": "strict",
+      "equivalent": false,
+      "differences": [
+        {
+          "path": "(key order)",
+          "code": "unequal_hash_key_order",
+          "dimension": null
+        }
+      ]
+    }
+  }
+}
