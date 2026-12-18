@@ -1,0 +1,166 @@
+# canon-rs
+
+`canon-rs` is the Rust port of the [Ruby `canon`](../) contract: canonical
+forms, canonical SHA-256 digests, and canonical-equivalence comparison with
+structured differences for XML, JSON, and YAML. It is a standalone crate at
+`canon-rs/` (package `canon-rs`, library `canon_rs`, MSRV 1.85).
+
+## API
+
+```rust
+use canon_rs::{
+    canonical_bytes, canonical_digest, canonical_form, canonical_form_with,
+    diff, diff_with_profile, equivalent, equivalent_with_profile,
+    ruby_canonical_digest, ruby_canonical_form,
+    CanonicalizeOptions, CompareOptions, Format, Profile,
+};
+
+// Canonical forms
+let xml = canonical_form(Format::Xml, "<r b=\"2\" a=\"1\"/>")?;
+assert_eq!(xml, "<r a=\"1\" b=\"2\"></r>");
+let xml_comments = canonical_form_with(
+    Format::Xml,
+    "<r><!-- c --><a/></r>",
+    &CanonicalizeOptions::with_comments(),
+)?;
+assert_eq!(xml_comments, "<r><!-- c --><a></a></r>");
+
+// JSON: RFC 8785 JCS
+let json = canonical_form(Format::Json, r#"{ "b": 2, "a": 1 }"#)?;
+assert_eq!(json, r#"{"a":1,"b":2}"#);
+assert_eq!(canon_rs::jcs_canonicalize(r#"{ "a": 1 }"#)?, r#"{"a":1}"#);
+
+// YAML: Ruby Canon::Formatters::YamlFormatter semantics
+let yaml = canonical_form(Format::Yaml, "z: 3\na: 1\n")?;
+assert_eq!(yaml, "---\na: 1\nz: 3\n");
+
+// Digests: lowercase SHA-256 hex over the canonical form
+let digest = canonical_digest(Format::Xml, "<root/>")?;
+let bytes = canonical_bytes(Format::Yaml, "a: 1\n")?;
+
+// Equivalence and structured difference
+let eq = equivalent(Format::Xml, "<r><a/></r>", "<r><a></a></r>")?;
+let result = diff_with_profile(
+    Format::Json,
+    r#"{"outer":{"inner":1}}"#,
+    r#"{"outer":{"inner":2}}"#,
+    Profile::SpecFriendly,
+)?;
+assert!(!result.is_equivalent());
+for difference in result.normative_differences() {
+    println!("{} {:?}: {}", difference.path, difference.code, difference.reason);
+}
+```
+
+### Format support and Ruby parity
+
+| Format | `canonical_form` | `canonical_digest` | Notes |
+| --- | --- | --- | --- |
+| `Xml` | Inclusive C14N 1.1 via `moxml::c14n` (`with_comments` toggle) | SHA-256 of the C14N form — matches `Canon.digest_xml` | Whitespace-only character data is dropped before parsing (Ruby Canon's `noblanks` policy). CDATA is escaped as text. Relative namespace URIs are refused with `Error::XmlRelativeNamespaceUri`. |
+| `Json` | RFC 8785 JCS matching `Canon::Json::JCS` | SHA-256 of the JCS form | UTF-16 code-unit key sort, ES6 number serialization, RFC 8785 §3.2.2.2 escapes, `-0.0` → `0`, duplicate-key / lone-surrogate / `> 2^53` integer / non-finite refusals. |
+| `Yaml` | Deterministic key-sorted YAML matching `Canon::Formatters::YamlFormatter` | SHA-256 of the YAML form — matches `Canon.digest_yaml` | See "Matched YAML subset" below. |
+
+`ruby_canonical_form(format, content)` / `ruby_canonical_digest(format, content)`
+expose exact `Canon.format` / `Canon.digest` parity for all three formats.
+Note that Ruby's JSON formatter (`JSON.pretty_generate` over key-sorted data)
+is distinct from RFC 8785 JCS, so for `Format::Json`,
+`canonical_digest(Format::Json, doc)` is the SHA-256 of the JCS form, while
+`ruby_canonical_digest(Format::Json, doc)` is the SHA-256 of Ruby's formatted
+form (the W5.3 digest stability pin). For XML and YAML both functions agree.
+
+### Comparison profiles
+
+`equivalent` / `equivalent_with_profile` / `equivalent_with_options` use the
+format's default profile. `diff` / `diff_with_profile` /
+`equivalent_with_diff` return a `ComparisonResult` carrying `equivalent` and a
+`Vec<Difference>` (`path`, `dimension`, `code`, `reason`, `value_a`, `value_b`,
+`normative`).
+
+| `Profile` | XML | JSON / YAML |
+| --- | --- | --- |
+| `Default` | Ruby XML defaults: strict text/attributes/comments/order, attribute order ignored | Ruby JSON/YAML defaults: key order ignored, exact value equality |
+| `Strict` | As default plus attribute order significant | Key order significant |
+| `Rendered` | Text normalized, structural whitespace normalized, comments ignored, prefix spelling significant | Rejected with `Error::UnsupportedProfile` |
+| `SpecFriendly` | Text/attribute values normalized, structural whitespace and element position ignored, comments and prefix spelling ignored | Key order ignored, exact text |
+| `ContentOnly` | Canonicalizes both inputs (C14N) before parsing; otherwise like `SpecFriendly` | Key order ignored, exact text |
+
+XML comparison mirrors Ruby Canon's DOM comparator: in-scope namespace maps are
+compared (prefix spellings under `:significant`, declared URI sets under
+ignore), attributes compare by expanded `{uri}local` name, whitespace-only text
+nodes are excluded (unless `xml:space="preserve"` with strict text content),
+element matching uses identity attributes (`id`, `ref`, `name`, `key`,
+`class`), then name+namespace positions, then `class`, and `xml:space` is
+respected. JSON/YAML compare value trees with Ruby `RubyObjectComparator`
+semantics and emit the same difference paths/codes (`missing_hash_key`,
+`unequal_hash_key_order`, `unequal_array_lengths`, `unequal_primitives`, …).
+
+## Matched YAML subset
+
+Parsing follows Psych/YAML 1.1 plain-scalar resolution for the supported data
+model:
+
+* null (`~`, `null`, empty), booleans (`true`/`false`, `yes`/`no`, `on`/`off`
+  case variants), integers (decimal, `0x` hex, leading-zero octal, underscores,
+  sexagesimal `1:20` / `1:20:30`), floats (including `.inf`, `-.inf`, `.nan`;
+  exponent forms require an explicit sign like Psych), strings, ISO dates
+  (`YYYY-MM-DD`), and symbols (`:name`).
+* Block and flow mappings/sequences, anchors and aliases, merge keys (`<<`,
+  single mapping or sequence of mappings; explicit keys win, earlier merge
+  sources win), duplicate keys (last value wins, matching Ruby `Hash`), and
+  comments.
+* Canonical key ordering matches Ruby's `sort_by { [key.class.name, key.to_s] }`
+  with class names `NilClass`, `TrueClass`, `FalseClass`, `Integer`, `Float`,
+  `String`, `Date`, `Symbol`, `Array`, `Hash`, serialized through `to_s`.
+* Emitted YAML matches Psych's `YAML.dump` bytes for the pinned conformance
+  corpus: `---` header, 2-space mapping indentation, sequences not indented
+  under mapping keys, `- ` sequence items, flow `{}` / `[]` for empty
+  collections, Psych's plain/single/double quoting choices and block scalars
+  (`|`, `|-`, `|+`).
+
+### Guarantees and refusals
+
+* Canonical XML, JSON, and YAML bytes/digests are deterministic and pinned
+  against Ruby Canon's specs/fixtures (`tests/fixtures/conformance.json`).
+* Equivalent documents under the canonical form yield identical digests.
+* JSON refusals: malformed JSON, duplicate object keys, lone surrogates,
+  integers with `|n| > 2^53` under JCS, non-finite numbers, integers outside
+  the crate's `i128` range.
+* XML refusals: malformed XML, relative namespace URIs, and canonicalization
+  refusals (e.g. invalid comment/PI content).
+* YAML refusals (explicit, typed): malformed YAML, unsupported tags, and
+  timestamp (`Date`/`Time`) scalars. `Date`-only scalars are supported; `Time`
+  scalars such as `2020-01-02T03:04:05Z` return `Error::YamlUnsupported`.
+* YAML non-idempotence quirk: a nil mapping key dumps as Psych's `! ''`
+  spelling and reloads as the empty string key, so re-canonicalizing that
+  exact output differs (matching Psych's own behavior). CDATA whitespace in
+  XML is preserved as text on the first canonicalization and dropped on a
+  second pass because of the `noblanks` policy — also matching Ruby Canon.
+
+## Known limitations
+
+* `Html` and `String` formats from the Ruby gem are not implemented.
+* Custom match-option hashes and custom profile definitions are not exposed;
+  only the five preset `Profile` variants are supported. `rendered` is an
+  XML-only profile.
+* XML document-level comments/PIs are canonicalized (via moxml), but the DOM
+  comparison walks the root element only, so document-level siblings are not
+  part of XML equivalence results.
+* moxml-rs' C14N trims leading whitespace in processing-instruction data; the
+  W3C Example 3.1 PI spacing is therefore normalized by the underlying engine.
+* No C ABI / wasm-bindgen / Python bindings are included yet.
+
+## Development
+
+```bash
+cd canon-rs
+cargo test
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+```
+
+Tests are self-contained (no Ruby runtime required): fixtures under
+`tests/fixtures/` include copies of Ruby Canon's `spec/fixtures/{c14n,json,yaml}`
+files and a `conformance.json` corpus generated from the Ruby gem covering XML
+C14N vectors, JSON JCS vectors and refusals, YAML canonical forms, digest
+stability pins, equivalence outcomes across profiles, and structured diff
+outcomes.
