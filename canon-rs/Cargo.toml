@@ -12,7 +12,7 @@ name = "canon_rs"
 path = "src/lib.rs"
 
 [dependencies]
-moxml = { git = "https://github.com/moxml/moxml-rs", rev = "6d4f6c28f682289a49db0814fcb621affcaa9687", default-features = false }
+moxml = { version = "=0.1.10", default-features = false }
 sha2 = "0.10"
 yaml-rust2 = "0.10"
 
