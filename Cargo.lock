@@ -173,8 +173,9 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "moxml"
-version = "0.1.9"
-source = "git+https://github.com/moxml/moxml-rs?rev=6d4f6c28f682289a49db0814fcb621affcaa9687#6d4f6c28f682289a49db0814fcb621affcaa9687"
+version = "0.1.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ad356177addf71c7221326f314ae678f89d29b364df6e7d2b348aac432c60a1e"
 dependencies = [
  "quick-xml",
  "regex",
