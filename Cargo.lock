@@ -19,7 +19,7 @@ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 
 [[package]]
 name = "canon-rs"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "leptris",
  "serde_json",
@@ -131,9 +131,9 @@ dependencies = [
 
 [[package]]
 name = "leptris"
-version = "1.11.1"
+version = "1.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f1fa5544a5a9a7ab27d4849dca98758dd54d20a195b3b0cbf5e450cf6f8d6a41"
+checksum = "5658b258e57d86aa79bce496bb3fe5437d335f9369bcb1d119c6a0d055902504"
 dependencies = [
  "cc",
  "js-sys",

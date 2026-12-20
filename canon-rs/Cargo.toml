@@ -1,6 +1,6 @@
 [package]
 name = "canon-rs"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 rust-version = "1.85"
 description = "Canonicalization and equivalence for XML, JSON, and YAML — the Rust port of the Ruby canon contract"
@@ -12,7 +12,7 @@ name = "canon_rs"
 path = "src/lib.rs"
 
 [dependencies]
-leptris = "1.11"
+leptris = "1.10.1"
 sha2 = "0.10"
 yeptris = "0.6.113"
 
