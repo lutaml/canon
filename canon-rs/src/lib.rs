@@ -20,6 +20,7 @@
 mod compare;
 mod error;
 mod format;
+mod html;
 mod json;
 mod util;
 mod xml;
@@ -77,6 +78,7 @@ pub fn canonical_form_with(
         Format::Xml => xml::canonicalize(content, options.with_comments),
         Format::Json => json::jcs_canonicalize(content),
         Format::Yaml => yaml::canonical_form(content),
+        Format::Html | Format::Html4 | Format::Html5 => html::canonical_form(content, format),
         Format::String => Err(Error::UnsupportedFormat(
             "string is a comparison-only format with no canonical form".to_string(),
         )),
@@ -120,6 +122,7 @@ pub fn ruby_canonical_form(format: Format, content: &str) -> Result<String> {
         Format::Xml => xml::canonicalize(content, false),
         Format::Json => json::canon_form_formatter(content),
         Format::Yaml => yaml::canonical_form(content),
+        Format::Html | Format::Html4 | Format::Html5 => html::canonical_form(content, format),
         Format::String => Err(Error::UnsupportedFormat(
             "string is a comparison-only format with no canonical form".to_string(),
         )),
@@ -314,6 +317,21 @@ pub fn diff_with_options(
             })
         }
         Format::String => Ok(string_comparison(format, first, second, options.profile)),
+        Format::Html | Format::Html4 | Format::Html5 => {
+            let result = match options.custom {
+                Some(CustomMatchOptions::Xml(xml_options)) => {
+                    html::compare_with_options(first, second, &xml_options)?
+                }
+                _ => html::compare_with(first, second, options.profile)?,
+            };
+            Ok(ComparisonResult {
+                format,
+                profile: options.profile,
+                profile_definition: None,
+                differences: result.differences,
+                equivalent: result.equivalent,
+            })
+        }
     }
 }
 

@@ -63,18 +63,30 @@ pub fn compare_with_options(
     let doc_b = c14n::parse_document(&source_b)?;
     c14n::validate_namespaces(&doc_a)?;
     c14n::validate_namespaces(&doc_b)?;
+    compare_documents(&doc_a, &doc_b, &options, false)
+}
+
+/// Compares two already-parsed documents under `options`. `html`
+/// selects the HTML whitespace-sensitivity rules (pre/code/textarea/
+/// script/style preserve whitespace in their subtree).
+pub(crate) fn compare_documents(
+    doc_a: &Document,
+    doc_b: &Document,
+    options: &XmlMatchOptions,
+    html: bool,
+) -> Result<XmlComparison> {
     let element_a = doc_a
         .root()
         .ok_or_else(|| Error::XmlParse("document has no root element".to_string()))?;
     let element_b = doc_b
         .root()
         .ok_or_else(|| Error::XmlParse("document has no root element".to_string()))?;
-    let root_a = build_element(&element_a, &BTreeMap::new())?;
-    let root_b = build_element(&element_b, &BTreeMap::new())?;
+    let root_a = build_element(&element_a, &BTreeMap::new(), false, html)?;
+    let root_b = build_element(&element_b, &BTreeMap::new(), false, html)?;
     let mut differences = Vec::new();
     let root_path = format!("/{}[1]", root_a.local);
-    let mut equivalent = compare_elements(&root_a, &root_b, &root_path, &options, &mut differences);
-    if !compare_document_siblings(&doc_a, &doc_b, &options, &mut differences) {
+    let mut equivalent = compare_elements(&root_a, &root_b, &root_path, options, &mut differences);
+    if !compare_document_siblings(doc_a, doc_b, options, &mut differences) {
         equivalent = false;
     }
     Ok(XmlComparison {
@@ -107,6 +119,12 @@ struct XmlElement {
     /// In-scope namespace bindings: `""` is the default namespace.
     scope: BTreeMap<String, String>,
     children: Vec<XmlNode>,
+    /// Whitespace-only text children are preserved: `xml:space="preserve"`
+    /// on the element (XML), or an HTML whitespace-sensitive element
+    /// (`pre`/`code`/`textarea`/`script`/`style`) or descendant.
+    preserve_whitespace: bool,
+    /// True when the tree was built from an HTML parse.
+    html: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -131,6 +149,8 @@ impl XmlNode {
 fn build_element(
     element: &LeptrisElement<'_>,
     parent_scope: &BTreeMap<String, String>,
+    parent_preserve: bool,
+    html: bool,
 ) -> Result<XmlElement> {
     let local = element.name().to_string();
     let namespace = element.namespace_uri().map(str::to_string);
@@ -162,6 +182,11 @@ fn build_element(
             value: row.value,
         });
     }
+    let preserve_whitespace = if html {
+        parent_preserve || html_whitespace_sensitive(&local)
+    } else {
+        xml_space_preserve_attr(&attributes)
+    };
     let mut children: Vec<XmlNode> = Vec::new();
     for child in element.child_nodes() {
         match child.kind() {
@@ -169,7 +194,7 @@ fn build_element(
                 let child_element = child.element().ok_or_else(|| {
                     Error::XmlParse("element node without an element".to_string())
                 })?;
-                let element = build_element(&child_element, &scope)?;
+                let element = build_element(&child_element, &scope, preserve_whitespace, html)?;
                 children.push(XmlNode::Element(element));
             }
             NodeKind::Text | NodeKind::CData => {
@@ -196,6 +221,8 @@ fn build_element(
         attributes,
         scope,
         children,
+        preserve_whitespace,
+        html,
     })
 }
 
@@ -348,8 +375,16 @@ fn push_text(children: &mut Vec<XmlNode>, text: &str) {
     }
 }
 
-fn whitespace_preserved(element: &XmlElement) -> bool {
-    for attr in &element.attributes {
+/// HTML elements whose subtree preserves every whitespace character.
+const HTML_PRESERVE_ELEMENTS: [&str; 5] = ["pre", "code", "textarea", "script", "style"];
+
+fn html_whitespace_sensitive(local: &str) -> bool {
+    let lower = local.to_ascii_lowercase();
+    HTML_PRESERVE_ELEMENTS.contains(&lower.as_str())
+}
+
+fn xml_space_preserve_attr(attributes: &[XmlAttribute]) -> bool {
+    for attr in attributes {
         if attr.local == "space" && attr.namespace.as_deref() == Some(XML_NS) {
             if attr.value == "preserve" {
                 return true;
@@ -373,7 +408,8 @@ fn is_whitespace_only_for_exclusion(text: &str) -> bool {
 }
 
 fn visible_children<'a>(element: &'a XmlElement, options: &XmlMatchOptions) -> Vec<&'a XmlNode> {
-    let preserve = whitespace_preserved(element) && options.text_content == TextBehavior::Strict;
+    let preserve = element.preserve_whitespace
+        && (element.html || options.text_content == TextBehavior::Strict);
     element
         .children
         .iter()
@@ -768,10 +804,18 @@ fn compare_children(
         .iter()
         .all(|node| matches!(node, XmlNode::Element(_)));
 
+    let text_strict = (a.html && a.preserve_whitespace) || (b.html && b.preserve_whitespace);
     if !children_a.is_empty() && !children_b.is_empty() && all_elements_a && all_elements_b {
         compare_element_children(&children_a, &children_b, path, options, differences)
     } else {
-        compare_positional_children(&children_a, &children_b, path, options, differences)
+        compare_positional_children(
+            &children_a,
+            &children_b,
+            path,
+            options,
+            text_strict,
+            differences,
+        )
     }
 }
 
@@ -1118,6 +1162,7 @@ fn compare_positional_children(
     children_b: &[&XmlNode],
     path: &str,
     options: &XmlMatchOptions,
+    text_strict: bool,
     differences: &mut Vec<Difference>,
 ) -> bool {
     let mut result = true;
@@ -1158,6 +1203,7 @@ fn compare_positional_children(
             children_b[index],
             path,
             options,
+            text_strict,
             differences,
         ) {
             result = false;
@@ -1171,6 +1217,7 @@ fn compare_node_pair(
     b: &XmlNode,
     path: &str,
     options: &XmlMatchOptions,
+    text_strict: bool,
     differences: &mut Vec<Difference>,
 ) -> bool {
     match (a, b) {
@@ -1179,7 +1226,7 @@ fn compare_node_pair(
             compare_elements(element_a, element_b, &child_path, options, differences)
         }
         (XmlNode::Text(text_a), XmlNode::Text(text_b)) => {
-            compare_text(text_a, text_b, path, options, differences)
+            compare_text(text_a, text_b, path, options, text_strict, differences)
         }
         (XmlNode::Comment(text_a), XmlNode::Comment(text_b)) => {
             if options.comments == CommentsBehavior::Ignore {
@@ -1291,12 +1338,18 @@ fn compare_text(
     text_b: &str,
     path: &str,
     options: &XmlMatchOptions,
+    text_strict: bool,
     differences: &mut Vec<Difference>,
 ) -> bool {
     let text_a = normalize_line_endings(text_a);
     let text_b = normalize_line_endings(text_b);
     let raw_differs = text_a != text_b;
-    match options.text_content {
+    let behavior = if text_strict {
+        TextBehavior::Strict
+    } else {
+        options.text_content
+    };
+    match behavior {
         TextBehavior::Strict => {
             if !raw_differs {
                 true

@@ -10,6 +10,8 @@ use crate::format::Format;
 pub enum Error {
     /// Malformed XML input (parse failure or unsupported XML construct).
     XmlParse(String),
+    /// Malformed HTML input (HTML/XHTML parse failure).
+    HtmlParse(String),
     /// XML canonicalization (C14N) refused the document.
     C14n(String),
     /// A namespace declaration carries a relative URI; canon's XML
@@ -57,6 +59,7 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Error::XmlParse(message) => write!(f, "XML parse error: {message}"),
+            Error::HtmlParse(message) => write!(f, "HTML parse error: {message}"),
             Error::C14n(message) => write!(f, "XML canonicalization error: {message}"),
             Error::XmlRelativeNamespaceUri(uri) => {
                 write!(f, "Relative namespace URI not allowed: {uri}")
