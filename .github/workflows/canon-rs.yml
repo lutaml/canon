@@ -96,3 +96,20 @@ jobs:
 
       - name: Tests
         run: cargo test
+
+  cross-runtime:
+    name: canon-rs cross-runtime identity (Rust vs Ruby)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      # The Rust job asserts canon-rs against the shared conformance
+      # corpus; this job re-derives every corpus section from the Ruby
+      # canon gem. Both green pins Rust == Ruby == corpus.
+      - name: Ruby canon gem reproduces the shared conformance corpus
+        run: bundle exec ruby canon-rs/scripts/cross_runtime_identity.rb
