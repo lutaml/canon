@@ -486,3 +486,67 @@ fn canonical_form_options_and_profiles() {
         }
     ));
 }
+
+#[test]
+fn xml_document_level_siblings_participate_in_comparison() {
+    // Prolog/epilog comments and PIs are part of XML equivalence
+    // (Ruby Canon's compare_document_siblings).
+    assert!(equivalent(Format::Xml, "<?pi a?><root/>", "<?pi a?><root/>").unwrap());
+    let pi_diff = diff_with_profile(
+        Format::Xml,
+        "<?pi before?><root/>",
+        "<?pi after?><root/>",
+        Profile::Default,
+    )
+    .unwrap();
+    assert!(!pi_diff.equivalent);
+    assert!(pi_diff.differences.iter().any(|d| d.normative
+        && d.code == DiffCode::UnequalTextContents
+        && d.dimension == Dimension::TextContent));
+
+    let count_diff = diff_with_profile(
+        Format::Xml,
+        "<root/><!-- post -->",
+        "<root/>",
+        Profile::Default,
+    )
+    .unwrap();
+    assert!(!count_diff.equivalent);
+    assert!(count_diff.differences.iter().any(|d| d.normative
+        && d.code == DiffCode::MissingNode
+        && d.dimension == Dimension::TextContent));
+
+    let comment_diff = diff_with_profile(
+        Format::Xml,
+        "<root/><!-- a -->",
+        "<root/><!-- b -->",
+        Profile::Default,
+    )
+    .unwrap();
+    assert!(!comment_diff.equivalent);
+    assert!(comment_diff
+        .differences
+        .iter()
+        .any(|d| d.normative && d.code == DiffCode::UnequalNodeTypes));
+    // Profiles that ignore comments accept document-level comment changes.
+    assert!(equivalent_with_profile(
+        Format::Xml,
+        "<root/><!-- a -->",
+        "<root/><!-- b -->",
+        Profile::SpecFriendly
+    )
+    .unwrap());
+
+    let type_diff = diff_with_profile(
+        Format::Xml,
+        "<!-- x --><root/>",
+        "<?pi x?><root/>",
+        Profile::Default,
+    )
+    .unwrap();
+    assert!(!type_diff.equivalent);
+    assert!(type_diff
+        .differences
+        .iter()
+        .any(|d| d.normative && d.code == DiffCode::UnequalNodeTypes));
+}

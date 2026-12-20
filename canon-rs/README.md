@@ -52,13 +52,36 @@ for difference in result.normative_differences() {
 }
 ```
 
+### Engines
+
+canon-rs dogfoods the same native engine tier as the Ruby `canon` gem:
+
+* **XML** — `leptris` crate: parsing (`leptris::Document`) and inclusive
+  C14N 1.1 canonicalization (`leptris::c14n_canonicalize_with_comments`,
+  the engine the Ruby gem's default C14N lane rides). The DOM comparator
+  reads the leptris document model (element/attribute namespace URIs,
+  mixed children, document-level comments/PIs).
+* **YAML** — `yeptris` crate for parsing: the yeptris DOM supplies node
+  kinds, scalar styles, tags, anchors and aliases; canon-rs applies
+  Psych-compatible YAML 1.1 scalar resolution and merge-key (`<<`)
+  handling over the raw scalar spans. Canonical YAML *emission* stays on
+  canon-rs's Psych-byte-compatible emitter: the yeptris emitter targets
+  YAML 1.2 core style, which diverges from Psych's `YAML.dump` bytes
+  (e.g. `"08"` double-quoted vs Psych's `'08'`, `--- null` vs `--- `,
+  `1e15` vs `1e15`/`1000000000000000.0` float spellings), and canon's
+  canonical YAML contract is Psych bytes.
+* **JSON** — canon-rs's own RFC 8785 JCS parser/serializer. The
+  `yeptris::json` value parser is not used for JCS: RFC 8785 requires
+  exact number-token preservation, duplicate-key refusal, and
+  lone-surrogate refusal, which a generic value model discards.
+
 ### Format support and Ruby parity
 
 | Format | `canonical_form` | `canonical_digest` | Notes |
 | --- | --- | --- | --- |
-| `Xml` | Inclusive C14N 1.1 via `moxml::c14n` (`with_comments` toggle) | SHA-256 of the C14N form — matches `Canon.digest_xml` | Whitespace-only character data is dropped before parsing (Ruby Canon's `noblanks` policy). CDATA is escaped as text. Relative namespace URIs are refused with `Error::XmlRelativeNamespaceUri`. |
+| `Xml` | Inclusive C14N 1.1 via the `leptris` crate (`with_comments` toggle) | SHA-256 of the C14N form — matches `Canon.digest_xml` | Whitespace-only character data is dropped before parsing (Ruby Canon's `noblanks` policy). CDATA is escaped as text. Relative namespace URIs are refused with `Error::XmlRelativeNamespaceUri`. |
 | `Json` | RFC 8785 JCS matching `Canon::Json::JCS` | SHA-256 of the JCS form | UTF-16 code-unit key sort, ES6 number serialization, RFC 8785 §3.2.2.2 escapes, `-0.0` → `0`, duplicate-key / lone-surrogate / `> 2^53` integer / non-finite refusals. |
-| `Yaml` | Deterministic key-sorted YAML matching `Canon::Formatters::YamlFormatter` | SHA-256 of the YAML form — matches `Canon.digest_yaml` | See "Matched YAML subset" below. |
+| `Yaml` | Deterministic key-sorted YAML matching `Canon::Formatters::YamlFormatter` | SHA-256 of the YAML form — matches `Canon.digest_yaml` | Parsed on the `yeptris` DOM; see "Engines" and "Matched YAML subset" below. |
 
 `ruby_canonical_form(format, content)` / `ruby_canonical_digest(format, content)`
 expose exact `Canon.format` / `Canon.digest` parity for all three formats.
@@ -142,14 +165,13 @@ model:
 * Custom match-option hashes and custom profile definitions are not exposed;
   only the five preset `Profile` variants are supported. `rendered` is an
   XML-only profile.
-* XML document-level comments/PIs are canonicalized (via moxml), but the DOM
-  comparison walks the root element only, so document-level siblings are not
-  part of XML equivalence results.
-* moxml-rs' C14N trims leading whitespace in processing-instruction data; the
-  W3C Example 3.1 PI spacing is therefore normalized by the underlying engine.
 * No C ABI / wasm-bindgen / Python bindings are included yet.
 
 ## Development
+
+Build the engine libraries first (the crates link libleptris and
+libyeptris dynamically; set `LEPTRIS_LIB_PATH` / `YEPTRIS_LIB_PATH` to
+the directory holding the shared libraries), then:
 
 ```bash
 cd canon-rs
@@ -157,6 +179,9 @@ cargo test
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 ```
+
+`.github/workflows/canon-rs.yml` builds both engines from source before
+running the suite.
 
 Tests are self-contained (no Ruby runtime required): fixtures under
 `tests/fixtures/` include copies of Ruby Canon's `spec/fixtures/{c14n,json,yaml}`
