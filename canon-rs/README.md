@@ -74,6 +74,15 @@ canon-rs dogfoods the same native engine tier as the Ruby `canon` gem:
   `yeptris::json` value parser is not used for JCS: RFC 8785 requires
   exact number-token preservation, duplicate-key refusal, and
   lone-surrogate refusal, which a generic value model discards.
+* **HTML** — the `leptris` crate's HTML4-compatible engine lane
+  (`Document::parse_html4`), the same shape the Ruby gem's
+  `Html::DataModel.engine_html_parse` produces. The formatter mirrors
+  `Canon::Formatters::HtmlFormatterBase` (attribute sort, whitespace
+  normalization with pre/code/textarea/script/style preserved,
+  serialization, block-element spacing); XHTML input under `Format::Html`
+  takes the XML parse + XML serialization branch (no such branch under
+  `Html4`/`Html5`, matching Ruby). HTML comparison runs the XML DOM
+  comparator with HTML defaults and HTML whitespace-sensitivity.
 
 ### Format support and Ruby parity
 
@@ -83,6 +92,7 @@ canon-rs dogfoods the same native engine tier as the Ruby `canon` gem:
 | `Json` | RFC 8785 JCS matching `Canon::Json::JCS` | SHA-256 of the JCS form | UTF-16 code-unit key sort, ES6 number serialization, RFC 8785 §3.2.2.2 escapes, `-0.0` → `0`, duplicate-key / lone-surrogate / `> 2^53` integer / non-finite refusals. |
 | `Yaml` | Deterministic key-sorted YAML matching `Canon::Formatters::YamlFormatter` | SHA-256 of the YAML form — matches `Canon.digest_yaml` | Parsed on the `yeptris` DOM; see "Engines" and "Matched YAML subset" below. |
 | `String` | — (comparison-only format, matching Ruby Canon's `:string`) | — | Equivalence is exact string equality; `canonical_form` returns `Error::UnsupportedFormat`. |
+| `Html` / `Html4` / `Html5` | `Canon::Formatters::HtmlFormatter` semantics on the `leptris` HTML engine (XHTML input under `Html` follows the XML branch) | SHA-256 of the HTML form | Attribute sort, whitespace normalization (whitespace-sensitive: `pre`/`code`/`textarea`/`script`/`style`), block-element spacing. |
 
 `ruby_canonical_form(format, content)` / `ruby_canonical_digest(format, content)`
 expose exact `Canon.format` / `Canon.digest` parity for all three formats.
@@ -107,6 +117,13 @@ format's default profile. `diff` / `diff_with_profile` /
 | `Rendered` | Text normalized, structural whitespace normalized, comments ignored, prefix spelling significant | Rejected with `Error::UnsupportedProfile` |
 | `SpecFriendly` | Text/attribute values normalized, structural whitespace and element position ignored, comments and prefix spelling ignored | Key order ignored, exact text |
 | `ContentOnly` | Canonicalizes both inputs (C14N) before parsing; otherwise like `SpecFriendly` | Key order ignored, exact text |
+| `Html4` | HTML4 profile: normalized attribute values, strict attribute order, element position ignored, comments ignored (HTML; XML maps the same dimension set) | Rejected with `Error::UnsupportedProfile` |
+| `Html5` | HTML5 profile: strict attribute values and order, element position ignored, comments ignored (HTML; XML maps the same dimension set) | Rejected with `Error::UnsupportedProfile` |
+
+HTML comparison uses HTML defaults (normalized text and structural
+whitespace, attribute order and element position ignored, comments
+ignored) with whitespace preserved inside `pre`/`code`/`textarea`/
+`script`/`style` subtrees.
 
 XML comparison mirrors Ruby Canon's DOM comparator: in-scope namespace maps are
 compared (prefix spellings under `:significant`, declared URI sets under
@@ -192,13 +209,14 @@ model:
 
 ## Known limitations
 
-* `Html` (and `Html4` / `Html5`) formats from the Ruby gem are not implemented:
-  the HTML canonical formatter (attribute sort, whitespace normalization,
-  block-element spacing) and the `HtmlComparator` whitespace-sensitivity
-  profiles are still Ruby-only — use the Ruby `canon` gem for HTML.
 * canon-rs ships no bindings of its own; the Ruby (magnus), Python and WASM
   canonical-form/digest/equivalence surfaces live in `lutaml-rs` (`src/canon.rs`,
   `ext/ruby/src/canon_api.rs`, `ext/python`, `src/portable/wasm.rs`).
+* HTML comparison parses each document as a full engine document
+  (`parse_html4`), while the Ruby comparator's fragment lane drops
+  comments that follow ignored `html`/`body` start tags (moxml#389);
+  trailing document-level comments can therefore differ from the Ruby
+  gem's fragment quirk.
 
 ## Development
 

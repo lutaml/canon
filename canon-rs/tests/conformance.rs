@@ -465,7 +465,7 @@ fn canonical_form_options_and_profiles() {
     assert_eq!("JSON".parse::<Format>().unwrap(), Format::Json);
     assert_eq!("yml".parse::<Format>().unwrap(), Format::Yaml);
     assert!(matches!(
-        "html".parse::<Format>().unwrap_err(),
+        "toml".parse::<Format>().unwrap_err(),
         Error::UnsupportedFormat(_)
     ));
 
@@ -622,4 +622,69 @@ fn string_format_compares_plain_text() {
         ruby_canonical_form(Format::String, "x").unwrap_err(),
         Error::UnsupportedFormat(_)
     ));
+}
+
+fn html_goldens() -> Value {
+    let raw = read_fixture("html_conformance.json");
+    serde_json::from_str(&raw).expect("html_conformance.json is valid JSON")
+}
+
+#[test]
+fn html_canonical_goldens_match_ruby_canon() {
+    assert_eq!("html".parse::<Format>().unwrap(), Format::Html);
+    assert_eq!("html4".parse::<Format>().unwrap(), Format::Html4);
+    assert_eq!("html5".parse::<Format>().unwrap(), Format::Html5);
+    for (name, case) in html_goldens()["html_canon"].as_object().unwrap() {
+        let input = case["input"].as_str().unwrap();
+        let actual = canonical_form(Format::Html, input)
+            .unwrap_or_else(|error| panic!("{name}: HTML canonicalization failed: {error}"));
+        assert_eq!(
+            actual,
+            case["form"].as_str().unwrap(),
+            "{name}: HTML canonical form"
+        );
+        assert_eq!(
+            ruby_canonical_form(Format::Html, input).unwrap(),
+            actual,
+            "{name}: ruby_canonical_form agrees for HTML"
+        );
+        if name != "xhtml" {
+            assert_eq!(
+                canonical_form(Format::Html4, input).unwrap(),
+                actual,
+                "{name}: Html4 canonical form agrees for non-XHTML input"
+            );
+        }
+    }
+}
+
+#[test]
+fn html_equivalence_goldens_match_ruby_canon() {
+    for (name, case) in html_goldens()["html_equivalence"].as_object().unwrap() {
+        let first = case["a"].as_str().unwrap();
+        let second = case["b"].as_str().unwrap();
+        for (profile_name, expected) in case["results"].as_object().unwrap() {
+            let profile = match profile_name.as_str() {
+                "default" => Profile::Default,
+                "strict" => Profile::Strict,
+                "rendered" => Profile::Rendered,
+                "spec_friendly" => Profile::SpecFriendly,
+                "content_only" => Profile::ContentOnly,
+                "html4" => Profile::Html4,
+                "html5" => Profile::Html5,
+                other => panic!("unknown HTML profile {other}"),
+            };
+            let actual = equivalent_with_profile(Format::Html, first, second, profile);
+            if let Some(want) = expected.as_bool() {
+                let actual =
+                    actual.unwrap_or_else(|error| panic!("html/{name}/{profile_name}: {error}"));
+                assert_eq!(actual, want, "html/{name}/{profile_name}: equivalence");
+            } else {
+                assert!(
+                    actual.is_err(),
+                    "html/{name}/{profile_name}: expected an error"
+                );
+            }
+        }
+    }
 }

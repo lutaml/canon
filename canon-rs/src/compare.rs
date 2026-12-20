@@ -8,8 +8,9 @@ use crate::format::Format;
 /// Comparison profiles mirroring Ruby Canon's preset match profiles.
 ///
 /// XML supports all profiles (`Default`, `Strict`, `Rendered`,
-/// `SpecFriendly`, `ContentOnly`). JSON and YAML support `Default`,
-/// `Strict`, `SpecFriendly`, and `ContentOnly`; `Rendered` is rejected
+/// `SpecFriendly`, `ContentOnly`, `Html4`, `Html5`). HTML supports all
+/// of them. JSON and YAML support `Default`, `Strict`, `SpecFriendly`,
+/// and `ContentOnly`; `Rendered`, `Html4`, and `Html5` are rejected
 /// with [`crate::Error::UnsupportedProfile`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Profile {
@@ -18,8 +19,8 @@ pub enum Profile {
     Default,
     /// `:strict` — attribute/key order and every dimension significant.
     Strict,
-    /// `:rendered` — XML only (text normalized, structural whitespace
-    /// normalized, comments ignored, prefix spelling significant).
+    /// `:rendered` — text normalized, structural whitespace
+    /// normalized, comments ignored, prefix spelling significant.
     Rendered,
     /// `:spec_friendly` — text/attributes normalized, structural
     /// whitespace and element position ignored, comments and prefix
@@ -29,6 +30,12 @@ pub enum Profile {
     /// normalized text/attributes; structural whitespace, element
     /// position, comments, and prefix spelling ignored.
     ContentOnly,
+    /// `:html4` — HTML4 profile: normalized attribute values, strict
+    /// attribute order, element position ignored, comments ignored.
+    Html4,
+    /// `:html5` — HTML5 profile: strict attribute values and order,
+    /// element position ignored, comments ignored.
+    Html5,
 }
 
 impl Profile {
@@ -41,6 +48,8 @@ impl Profile {
             Profile::Rendered => "rendered",
             Profile::SpecFriendly => "spec_friendly",
             Profile::ContentOnly => "content_only",
+            Profile::Html4 => "html4",
+            Profile::Html5 => "html5",
         }
     }
 }
@@ -471,6 +480,24 @@ impl XmlMatchOptions {
                 namespace_prefix: NamespacePrefix::Ignore,
                 canonicalize_first: true,
             },
+            Profile::Html4 => XmlMatchOptions {
+                text_content: TextBehavior::Normalize,
+                attribute_values: AttributeValues::Normalize,
+                attribute_order: AttributeOrder::Strict,
+                element_position: ElementPosition::Ignore,
+                comments: CommentsBehavior::Ignore,
+                namespace_prefix: NamespacePrefix::Significant,
+                canonicalize_first: false,
+            },
+            Profile::Html5 => XmlMatchOptions {
+                text_content: TextBehavior::Normalize,
+                attribute_values: AttributeValues::Strict,
+                attribute_order: AttributeOrder::Strict,
+                element_position: ElementPosition::Ignore,
+                comments: CommentsBehavior::Ignore,
+                namespace_prefix: NamespacePrefix::Significant,
+                canonicalize_first: false,
+            },
         }
     }
 }
@@ -493,8 +520,8 @@ impl JsonMatchOptions {
     ///
     /// # Errors
     ///
-    /// Returns [`Error::UnsupportedProfile`] for `Rendered`, which
-    /// JSON does not define.
+    /// Returns [`Error::UnsupportedProfile`] for profiles JSON does
+    /// not define (`Rendered`, `Html4`, `Html5`).
     pub fn from_profile(profile: Profile) -> Result<Self> {
         match profile {
             Profile::Strict => Ok(JsonMatchOptions {
@@ -503,7 +530,7 @@ impl JsonMatchOptions {
             Profile::Default | Profile::SpecFriendly | Profile::ContentOnly => {
                 Ok(JsonMatchOptions::default())
             }
-            Profile::Rendered => Err(Error::UnsupportedProfile {
+            Profile::Rendered | Profile::Html4 | Profile::Html5 => Err(Error::UnsupportedProfile {
                 format: Format::Json,
                 profile: profile.to_string(),
             }),
@@ -523,8 +550,8 @@ impl YamlMatchOptions {
     ///
     /// # Errors
     ///
-    /// Returns [`Error::UnsupportedProfile`] for `Rendered`, which
-    /// YAML does not define.
+    /// Returns [`Error::UnsupportedProfile`] for profiles YAML does
+    /// not define (`Rendered`, `Html4`, `Html5`).
     pub fn from_profile(profile: Profile) -> Result<Self> {
         match profile {
             Profile::Strict => Ok(YamlMatchOptions {
@@ -533,7 +560,7 @@ impl YamlMatchOptions {
             Profile::Default | Profile::SpecFriendly | Profile::ContentOnly => {
                 Ok(YamlMatchOptions::default())
             }
-            Profile::Rendered => Err(Error::UnsupportedProfile {
+            Profile::Rendered | Profile::Html4 | Profile::Html5 => Err(Error::UnsupportedProfile {
                 format: Format::Yaml,
                 profile: profile.to_string(),
             }),
@@ -571,6 +598,9 @@ impl CustomMatchOptions {
             Format::Yaml => Ok(CustomMatchOptions::Yaml(YamlMatchOptions::from_profile(
                 profile,
             )?)),
+            Format::Html | Format::Html4 | Format::Html5 => Ok(CustomMatchOptions::Xml(
+                XmlMatchOptions::from_profile(profile),
+            )),
             Format::String => Err(Error::UnsupportedProfile {
                 format,
                 profile: profile.to_string(),

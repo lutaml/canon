@@ -18,10 +18,20 @@ pub enum Format {
     /// matching Ruby Canon's `:string`): equivalence is exact string
     /// equality.
     String,
+    /// HTML — HTML canonical form (WHATWG engine parse, attribute sort,
+    /// whitespace normalization, block-element spacing).
+    Html,
+    /// HTML4 — the HTML4 formatter/comparison flavour (same engine
+    /// parse; the `html4` comparison profile defaults).
+    Html4,
+    /// HTML5 — the HTML5 formatter/comparison flavour (same engine
+    /// parse; the `html5` comparison profile defaults).
+    Html5,
 }
 
 impl Format {
-    /// Lowercase format name (`"xml"`, `"json"`, `"yaml"`, `"string"`).
+    /// Lowercase format name (`"xml"`, `"json"`, `"yaml"`, `"string"`,
+    /// `"html"`, `"html4"`, `"html5"`).
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -29,6 +39,9 @@ impl Format {
             Format::Json => "json",
             Format::Yaml => "yaml",
             Format::String => "string",
+            Format::Html => "html",
+            Format::Html4 => "html4",
+            Format::Html5 => "html5",
         }
     }
 }
@@ -48,6 +61,9 @@ impl FromStr for Format {
             "json" => Ok(Format::Json),
             "yaml" | "yml" => Ok(Format::Yaml),
             "string" => Ok(Format::String),
+            "html" => Ok(Format::Html),
+            "html4" => Ok(Format::Html4),
+            "html5" => Ok(Format::Html5),
             other => Err(Error::UnsupportedFormat(other.to_string())),
         }
     }

@@ -15,6 +15,7 @@ require "canon"
 ROOT = File.expand_path("../..", __dir__)
 CORPUS = File.join(ROOT, "canon-rs", "tests", "fixtures", "conformance.json")
 BOOLEAN_RESULTS = [true, false].freeze
+HTML_CORPUS = File.join(ROOT, "canon-rs", "tests", "fixtures", "html_conformance.json")
 
 def failures
   @failures ||= []
@@ -90,6 +91,31 @@ end
       opts = { format: format }
       opts[:match_profile] = profile.to_sym unless profile == "default"
       label = "#{section}/#{name}/#{profile}"
+      if BOOLEAN_RESULTS.include?(expected)
+        actual = begin
+          Canon::Comparison.equivalent?(c["a"], c["b"], opts)
+        rescue StandardError => e
+          failures << "#{label}: raised #{e.class}: #{e.message}"
+          next
+        end
+        compare(label, expected, actual)
+      else
+        expect_error(label) { Canon::Comparison.equivalent?(c["a"], c["b"], opts) }
+      end
+    end
+  end
+end
+
+if File.exist?(HTML_CORPUS)
+  html = JSON.parse(File.read(HTML_CORPUS))
+  html.fetch("html_canon").each do |name, c|
+    compare("html_canon/#{name}", c["form"], Canon.format_html(c["input"]))
+  end
+  html.fetch("html_equivalence").each do |name, c|
+    c.fetch("results").each do |profile, expected|
+      opts = { format: :html }
+      opts[:match_profile] = profile.to_sym unless profile == "default"
+      label = "html_equivalence/#{name}/#{profile}"
       if BOOLEAN_RESULTS.include?(expected)
         actual = begin
           Canon::Comparison.equivalent?(c["a"], c["b"], opts)
