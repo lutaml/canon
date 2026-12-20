@@ -214,7 +214,10 @@ cargo clippy --all-targets -- -D warnings
 ```
 
 `.github/workflows/canon-rs.yml` builds both engines from source before
-running the suite.
+running the suite, and runs a cross-runtime identity job: the Ruby canon gem
+re-derives the shared conformance corpus
+(`canon-rs/scripts/cross_runtime_identity.rb`), so a green CI run pins
+Rust == Ruby == corpus.
 
 Tests are self-contained (no Ruby runtime required): fixtures under
 `tests/fixtures/` include copies of Ruby Canon's `spec/fixtures/{c14n,json,yaml}`
