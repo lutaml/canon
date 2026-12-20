@@ -7,6 +7,12 @@ on:
   pull_request:
     paths: ['canon-rs/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/canon-rs.yml']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish canon-rs to crates.io after the suite succeeds (needs the crates.io Trusted Publisher registration)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -113,3 +119,31 @@ jobs:
       # canon gem. Both green pins Rust == Ruby == corpus.
       - name: Ruby canon gem reproduces the shared conformance corpus
         run: bundle exec ruby canon-rs/scripts/cross_runtime_identity.rb
+
+  # crates.io Trusted Publishing: the crate's Trusted Publisher must name
+  # this repository (lutaml/canon) and this workflow file (canon-rs.yml),
+  # with no environment, at https://crates.io/crates/canon-rs/settings.
+  # The step exchanges the job's OIDC token for a short-lived registry
+  # token; no secret is stored in the repository. The version comes from
+  # canon-rs/Cargo.toml.
+  publish:
+    name: Publish canon-rs to crates.io
+    needs: [rust, cross-runtime]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - id: auth
+        uses: rust-lang/crates-io-auth-action@v1
+
+      - name: Publish canon-rs
+        working-directory: canon-rs
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --no-verify
