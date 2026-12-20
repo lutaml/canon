@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+use crate::error::{Error, Result};
 use crate::format::Format;
 
 /// Comparison profiles mirroring Ruby Canon's preset match profiles.
@@ -260,6 +261,9 @@ pub struct ComparisonResult {
     pub format: Format,
     /// Profile used for the comparison.
     pub profile: Profile,
+    /// Name of the custom profile definition used, when the
+    /// comparison ran under a [`ProfileDefinition`].
+    pub profile_definition: Option<String>,
     /// Structured differences (empty when equivalent).
     pub differences: Vec<Difference>,
     /// True when no normative difference exists.
@@ -310,12 +314,315 @@ impl ComparisonResult {
 pub struct CompareOptions {
     /// Match profile to use.
     pub profile: Profile,
+    /// Custom per-dimension match options; when set for the compared
+    /// format they take precedence over the preset profile.
+    pub custom: Option<CustomMatchOptions>,
 }
 
 impl CompareOptions {
     /// Options with the given profile.
     #[must_use]
     pub const fn new(profile: Profile) -> Self {
-        CompareOptions { profile }
+        CompareOptions {
+            profile,
+            custom: None,
+        }
+    }
+
+    /// Options with custom per-dimension match options.
+    #[must_use]
+    pub const fn with_custom(mut self, custom: CustomMatchOptions) -> Self {
+        self.custom = Some(custom);
+        self
+    }
+}
+
+/// Text-content match behavior for XML comparison.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum TextBehavior {
+    /// Exact text comparison.
+    Strict,
+    /// Whitespace-normalized text comparison.
+    Normalize,
+}
+
+/// Attribute-value match behavior for XML comparison.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum AttributeValues {
+    /// Exact attribute values.
+    Strict,
+    /// Whitespace-normalized attribute values.
+    Normalize,
+}
+
+/// Attribute-order match behavior for XML comparison.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum AttributeOrder {
+    /// Attribute order is significant.
+    Strict,
+    /// Attribute order is ignored.
+    Ignore,
+}
+
+/// Element-position match behavior for XML comparison.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ElementPosition {
+    /// Element position is significant.
+    Strict,
+    /// Element position is ignored.
+    Ignore,
+}
+
+/// Comment match behavior for XML comparison.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum CommentsBehavior {
+    /// Comment nodes are compared.
+    Strict,
+    /// Comment nodes are ignored.
+    Ignore,
+}
+
+/// Namespace-prefix match behavior for XML comparison.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum NamespacePrefix {
+    /// Namespace prefix spellings are significant.
+    Significant,
+    /// Namespace prefix spellings are ignored (URI sets compared).
+    Ignore,
+}
+
+/// Key-order match behavior for JSON/YAML comparison.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum KeyOrderBehavior {
+    /// Mapping key order is significant.
+    Strict,
+    /// Mapping key order is ignored.
+    #[default]
+    Ignore,
+}
+
+/// Per-dimension XML match options — the custom match-option hash
+/// (Ruby Canon's `match:` hash).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct XmlMatchOptions {
+    /// Text content behavior.
+    pub text_content: TextBehavior,
+    /// Attribute value behavior.
+    pub attribute_values: AttributeValues,
+    /// Attribute order behavior.
+    pub attribute_order: AttributeOrder,
+    /// Element position behavior.
+    pub element_position: ElementPosition,
+    /// Comment behavior.
+    pub comments: CommentsBehavior,
+    /// Namespace prefix behavior.
+    pub namespace_prefix: NamespacePrefix,
+    /// Canonicalize both inputs (C14N) before comparison.
+    pub canonicalize_first: bool,
+}
+
+impl XmlMatchOptions {
+    /// Expands a preset profile into its XML match options.
+    #[must_use]
+    pub fn from_profile(profile: Profile) -> Self {
+        match profile {
+            Profile::Default => XmlMatchOptions {
+                text_content: TextBehavior::Strict,
+                attribute_values: AttributeValues::Strict,
+                attribute_order: AttributeOrder::Ignore,
+                element_position: ElementPosition::Strict,
+                comments: CommentsBehavior::Strict,
+                namespace_prefix: NamespacePrefix::Significant,
+                canonicalize_first: false,
+            },
+            Profile::Strict => XmlMatchOptions {
+                text_content: TextBehavior::Strict,
+                attribute_values: AttributeValues::Strict,
+                attribute_order: AttributeOrder::Strict,
+                element_position: ElementPosition::Strict,
+                comments: CommentsBehavior::Strict,
+                namespace_prefix: NamespacePrefix::Significant,
+                canonicalize_first: false,
+            },
+            Profile::Rendered => XmlMatchOptions {
+                text_content: TextBehavior::Normalize,
+                attribute_values: AttributeValues::Strict,
+                attribute_order: AttributeOrder::Ignore,
+                element_position: ElementPosition::Strict,
+                comments: CommentsBehavior::Ignore,
+                namespace_prefix: NamespacePrefix::Significant,
+                canonicalize_first: false,
+            },
+            Profile::SpecFriendly => XmlMatchOptions {
+                text_content: TextBehavior::Normalize,
+                attribute_values: AttributeValues::Normalize,
+                attribute_order: AttributeOrder::Ignore,
+                element_position: ElementPosition::Ignore,
+                comments: CommentsBehavior::Ignore,
+                namespace_prefix: NamespacePrefix::Ignore,
+                canonicalize_first: false,
+            },
+            Profile::ContentOnly => XmlMatchOptions {
+                text_content: TextBehavior::Normalize,
+                attribute_values: AttributeValues::Normalize,
+                attribute_order: AttributeOrder::Ignore,
+                element_position: ElementPosition::Ignore,
+                comments: CommentsBehavior::Ignore,
+                namespace_prefix: NamespacePrefix::Ignore,
+                canonicalize_first: true,
+            },
+        }
+    }
+}
+
+impl Default for XmlMatchOptions {
+    fn default() -> Self {
+        XmlMatchOptions::from_profile(Profile::Default)
+    }
+}
+
+/// Per-dimension JSON match options.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct JsonMatchOptions {
+    /// Key order behavior.
+    pub key_order: KeyOrderBehavior,
+}
+
+impl JsonMatchOptions {
+    /// Expands a preset profile into its JSON match options.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnsupportedProfile`] for `Rendered`, which
+    /// JSON does not define.
+    pub fn from_profile(profile: Profile) -> Result<Self> {
+        match profile {
+            Profile::Strict => Ok(JsonMatchOptions {
+                key_order: KeyOrderBehavior::Strict,
+            }),
+            Profile::Default | Profile::SpecFriendly | Profile::ContentOnly => {
+                Ok(JsonMatchOptions::default())
+            }
+            Profile::Rendered => Err(Error::UnsupportedProfile {
+                format: Format::Json,
+                profile: profile.to_string(),
+            }),
+        }
+    }
+}
+
+/// Per-dimension YAML match options.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct YamlMatchOptions {
+    /// Key order behavior.
+    pub key_order: KeyOrderBehavior,
+}
+
+impl YamlMatchOptions {
+    /// Expands a preset profile into its YAML match options.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnsupportedProfile`] for `Rendered`, which
+    /// YAML does not define.
+    pub fn from_profile(profile: Profile) -> Result<Self> {
+        match profile {
+            Profile::Strict => Ok(YamlMatchOptions {
+                key_order: KeyOrderBehavior::Strict,
+            }),
+            Profile::Default | Profile::SpecFriendly | Profile::ContentOnly => {
+                Ok(YamlMatchOptions::default())
+            }
+            Profile::Rendered => Err(Error::UnsupportedProfile {
+                format: Format::Yaml,
+                profile: profile.to_string(),
+            }),
+        }
+    }
+}
+
+/// Custom per-dimension match options for the compared format.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CustomMatchOptions {
+    /// XML match options.
+    Xml(XmlMatchOptions),
+    /// JSON match options.
+    Json(JsonMatchOptions),
+    /// YAML match options.
+    Yaml(YamlMatchOptions),
+}
+
+impl CustomMatchOptions {
+    /// Expands a preset profile into custom options for `format`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnsupportedProfile`] for a format/profile
+    /// combination the format does not define (`Rendered` for JSON and
+    /// YAML).
+    pub fn from_profile(format: Format, profile: Profile) -> Result<Self> {
+        match format {
+            Format::Xml => Ok(CustomMatchOptions::Xml(XmlMatchOptions::from_profile(
+                profile,
+            ))),
+            Format::Json => Ok(CustomMatchOptions::Json(JsonMatchOptions::from_profile(
+                profile,
+            )?)),
+            Format::Yaml => Ok(CustomMatchOptions::Yaml(YamlMatchOptions::from_profile(
+                profile,
+            )?)),
+        }
+    }
+}
+
+/// A named custom match profile: a name plus the match options it
+/// resolves to (Ruby Canon's `define_profile`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProfileDefinition {
+    name: String,
+    options: CustomMatchOptions,
+}
+
+impl ProfileDefinition {
+    /// Defines a custom profile named `name` with `options`.
+    #[must_use]
+    pub fn new(name: impl Into<String>, options: CustomMatchOptions) -> Self {
+        ProfileDefinition {
+            name: name.into(),
+            options,
+        }
+    }
+
+    /// The profile's name.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// The profile's match options.
+    #[must_use]
+    pub fn options(&self) -> CustomMatchOptions {
+        self.options
+    }
+
+    /// Compares two documents under this profile definition.
+    ///
+    /// # Errors
+    ///
+    /// Returns a typed [`Error`] for malformed input.
+    pub fn diff(&self, format: Format, first: &str, second: &str) -> Result<ComparisonResult> {
+        let mut result = crate::diff_with_match_options(format, first, second, &self.options)?;
+        result.profile_definition = Some(self.name.clone());
+        Ok(result)
+    }
+
+    /// True when the two documents are equivalent under this profile
+    /// definition.
+    ///
+    /// # Errors
+    ///
+    /// Returns a typed [`Error`] for malformed input.
+    pub fn equivalent(&self, format: Format, first: &str, second: &str) -> Result<bool> {
+        Ok(self.diff(format, first, second)?.equivalent)
     }
 }

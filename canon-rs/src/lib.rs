@@ -26,7 +26,10 @@ mod xml;
 mod yaml;
 
 pub use compare::{
-    CompareOptions, ComparisonResult, DiffCode, DiffValue, Difference, Dimension, Profile,
+    AttributeOrder, AttributeValues, CommentsBehavior, CompareOptions, ComparisonResult,
+    CustomMatchOptions, DiffCode, DiffValue, Difference, Dimension, ElementPosition,
+    JsonMatchOptions, KeyOrderBehavior, NamespacePrefix, Profile, ProfileDefinition, TextBehavior,
+    XmlMatchOptions, YamlMatchOptions,
 };
 pub use error::{Error, Result};
 pub use format::Format;
@@ -260,33 +263,86 @@ pub fn diff_with_options(
 ) -> Result<ComparisonResult> {
     match format {
         Format::Xml => {
-            let result = xml::compare_with(first, second, options.profile)?;
+            let result = match options.custom {
+                Some(CustomMatchOptions::Xml(xml_options)) => {
+                    xml::compare_with_options(first, second, &xml_options)?
+                }
+                _ => xml::compare_with(first, second, options.profile)?,
+            };
             Ok(ComparisonResult {
                 format,
                 profile: options.profile,
+                profile_definition: None,
                 differences: result.differences,
                 equivalent: result.equivalent,
             })
         }
         Format::Json => {
-            let result = json::compare_with(first, second, options.profile)?;
+            let result = match options.custom {
+                Some(CustomMatchOptions::Json(json_options)) => {
+                    json::compare_with_options(first, second, &json_options)?
+                }
+                _ => json::compare_with(first, second, options.profile)?,
+            };
             Ok(ComparisonResult {
                 format,
                 profile: options.profile,
+                profile_definition: None,
                 differences: result.differences,
                 equivalent: result.equivalent,
             })
         }
         Format::Yaml => {
-            let result = yaml::compare_with(first, second, options.profile)?;
+            let result = match options.custom {
+                Some(CustomMatchOptions::Yaml(yaml_options)) => {
+                    yaml::compare_with_options(first, second, &yaml_options)?
+                }
+                _ => yaml::compare_with(first, second, options.profile)?,
+            };
             Ok(ComparisonResult {
                 format,
                 profile: options.profile,
+                profile_definition: None,
                 differences: result.differences,
                 equivalent: result.equivalent,
             })
         }
     }
+}
+
+/// Structured comparison under custom per-dimension match options
+/// (Ruby Canon's `match:` hash).
+///
+/// # Errors
+///
+/// Returns a typed [`Error`] for malformed input.
+pub fn diff_with_match_options(
+    format: Format,
+    first: &str,
+    second: &str,
+    options: &CustomMatchOptions,
+) -> Result<ComparisonResult> {
+    diff_with_options(
+        format,
+        first,
+        second,
+        &CompareOptions::default().with_custom(*options),
+    )
+}
+
+/// True when the two documents are equivalent under custom
+/// per-dimension match options.
+///
+/// # Errors
+///
+/// Returns a typed [`Error`] for malformed input.
+pub fn equivalent_with_match_options(
+    format: Format,
+    first: &str,
+    second: &str,
+    options: &CustomMatchOptions,
+) -> Result<bool> {
+    Ok(diff_with_match_options(format, first, second, options)?.equivalent)
 }
 
 /// Compares two documents, returning an incompatibility error if
