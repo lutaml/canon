@@ -1,10 +1,11 @@
-//! YAML parsing with Psych-compatible YAML 1.1 scalar resolution,
-//! anchor/alias resolution, and merge-key (`<<`) handling.
+//! YAML parsing on the yeptris engine: the yeptris DOM supplies the
+//! node kinds, styles, tags, anchors and aliases; canon-rs applies
+//! Psych-compatible YAML 1.1 scalar resolution and merge-key (`<<`)
+//! handling on top.
 
-use std::collections::HashMap;
+use std::collections::HashSet;
 
-use yaml_rust2::parser::{Event, Parser, Tag};
-use yaml_rust2::scanner::TScalarStyle;
+use yeptris::{Document, ErrorKind, Node, NodeKind, Style};
 
 use crate::error::{Error, Result};
 use crate::yaml::YamlValue;
@@ -14,155 +15,70 @@ use crate::yaml::YamlValue;
 ///
 /// # Errors
 ///
-/// Returns [`Error::YamlParse`] for syntax errors Unknown anchors, and
-/// [`Error::YamlUnsupported`] for constructs outside the supported
+/// Returns [`Error::YamlParse`] for syntax errors or unknown anchors,
+/// and [`Error::YamlUnsupported`] for constructs outside the supported
 /// canonical subset (timestamps, custom tags).
 pub fn parse(input: &str) -> Result<YamlValue> {
-    let mut receiver = Receiver::default();
-    let mut parser = Parser::new_from_str(input);
-    if let Err(error) = parser.load(&mut receiver, false) {
-        return Err(Error::YamlParse(error.to_string()));
+    let doc = match Document::parse(input.as_bytes()) {
+        Ok(doc) => doc,
+        Err(error) => {
+            // The engine reports a document-less stream (empty,
+            // whitespace-only, or comments only) as a NULL document;
+            // Ruby's `YAML.safe_load` reads it as nil.
+            if matches!(error.kind(), ErrorKind::Unknown(0)) {
+                return Ok(YamlValue::Null);
+            }
+            return Err(Error::YamlParse(error.to_string()));
+        }
+    };
+    let Some(root) = doc.first_root() else {
+        return Ok(YamlValue::Null);
+    };
+    let mut visiting = HashSet::new();
+    node_to_value(root, &mut visiting)
+}
+
+fn node_to_value(node: Node<'_>, visiting: &mut HashSet<u32>) -> Result<YamlValue> {
+    match node.kind() {
+        NodeKind::Alias => {
+            let target = node
+                .alias_target()
+                .ok_or_else(|| Error::YamlParse("unknown anchor alias".to_string()))?;
+            if !visiting.insert(target.id()) {
+                return Err(Error::YamlParse("recursive alias".to_string()));
+            }
+            let value = node_to_value(target, visiting);
+            visiting.remove(&target.id());
+            value
+        }
+        NodeKind::Scalar => resolve_scalar_node(&node),
+        NodeKind::Sequence => {
+            check_collection_tag(&node, "seq")?;
+            let mut items = Vec::new();
+            for child in node.items() {
+                items.push(node_to_value(child, visiting)?);
+            }
+            Ok(YamlValue::Sequence(items))
+        }
+        NodeKind::Mapping => {
+            check_collection_tag(&node, "map")?;
+            let mut entries: Vec<MapEntry> = Vec::new();
+            for (key_node, value_node) in node.entries() {
+                let key = node_to_value(key_node, visiting)?;
+                let merge = key_node.style() == Style::Plain
+                    && matches!(&key, YamlValue::String(text) if text == "<<");
+                let value = node_to_value(value_node, visiting)?;
+                push_entry(&mut entries, key, value, merge);
+            }
+            Ok(YamlValue::Mapping(resolve_merges(entries).entries))
+        }
     }
-    if let Some(error) = receiver.error {
-        return Err(error);
-    }
-    Ok(receiver.docs.into_iter().next().unwrap_or(YamlValue::Null))
 }
 
 struct MapEntry {
     key: YamlValue,
     value: YamlValue,
     merge: bool,
-}
-
-enum Frame {
-    Seq {
-        items: Vec<YamlValue>,
-        anchor: usize,
-    },
-    Map {
-        entries: Vec<MapEntry>,
-        key: Option<(YamlValue, bool)>,
-        anchor: usize,
-    },
-}
-
-#[derive(Default)]
-struct Receiver {
-    frames: Vec<Frame>,
-    anchors: HashMap<usize, YamlValue>,
-    docs: Vec<YamlValue>,
-    current: Option<YamlValue>,
-    error: Option<Error>,
-}
-
-impl Receiver {
-    fn insert_value(&mut self, value: YamlValue, merge_key: bool) {
-        if self.error.is_some() {
-            return;
-        }
-        match self.frames.last_mut() {
-            None => {
-                if self.current.is_none() {
-                    self.current = Some(value);
-                }
-            }
-            Some(Frame::Seq { items, .. }) => items.push(value),
-            Some(Frame::Map { entries, key, .. }) => {
-                if key.is_none() {
-                    *key = Some((value, merge_key));
-                } else {
-                    let (stored_key, stored_merge) = key.take().expect("key present");
-                    push_entry(entries, stored_key, value, stored_merge);
-                }
-            }
-        }
-    }
-
-    fn register_anchor(&mut self, anchor: usize, value: &YamlValue) {
-        if anchor > 0 {
-            self.anchors.insert(anchor, value.clone());
-        }
-    }
-}
-
-impl yaml_rust2::parser::EventReceiver for Receiver {
-    fn on_event(&mut self, event: Event) {
-        if self.error.is_some() {
-            return;
-        }
-        match event {
-            Event::Nothing | Event::StreamStart | Event::StreamEnd => {}
-            Event::DocumentStart => {
-                self.anchors.clear();
-                self.current = None;
-            }
-            Event::DocumentEnd => {
-                let doc = self.current.take().unwrap_or(YamlValue::Null);
-                self.docs.push(doc);
-            }
-            Event::Alias(id) => match self.anchors.get(&id).cloned() {
-                Some(value) => self.insert_value(value, false),
-                None => {
-                    self.error = Some(Error::YamlParse(format!("unknown anchor id {id}")));
-                }
-            },
-            Event::Scalar(raw, style, anchor, tag) => match resolve_scalar(raw, style, tag) {
-                Ok(value) => {
-                    let merge_key = style == TScalarStyle::Plain
-                        && matches!(&value, YamlValue::String(s) if s == "<<");
-                    self.register_anchor(anchor, &value);
-                    self.insert_value(value, merge_key);
-                }
-                Err(error) => self.error = Some(error),
-            },
-            Event::SequenceStart(anchor, tag) => {
-                if let Some(error) = check_collection_tag(tag.as_ref(), "seq") {
-                    self.error = Some(error);
-                    return;
-                }
-                self.frames.push(Frame::Seq {
-                    items: Vec::new(),
-                    anchor,
-                });
-            }
-            Event::SequenceEnd => {
-                let Some(Frame::Seq { items, anchor }) = self.frames.pop() else {
-                    self.error = Some(Error::YamlParse("unexpected sequence end".to_string()));
-                    return;
-                };
-                let value = YamlValue::Sequence(items);
-                self.register_anchor(anchor, &value);
-                self.insert_value(value, false);
-            }
-            Event::MappingStart(anchor, tag) => {
-                if let Some(error) = check_collection_tag(tag.as_ref(), "map") {
-                    self.error = Some(error);
-                    return;
-                }
-                self.frames.push(Frame::Map {
-                    entries: Vec::new(),
-                    key: None,
-                    anchor,
-                });
-            }
-            Event::MappingEnd => {
-                let Some(Frame::Map {
-                    entries,
-                    key: _,
-                    anchor,
-                }) = self.frames.pop()
-                else {
-                    self.error = Some(Error::YamlParse("unexpected mapping end".to_string()));
-                    return;
-                };
-                let resolved = resolve_merges(entries);
-                let value = YamlValue::Mapping(resolved.entries);
-                self.register_anchor(anchor, &value);
-                self.insert_value(value, false);
-            }
-        }
-    }
 }
 
 struct ResolvedMapping {
@@ -238,40 +154,48 @@ fn add_merged(resolved: &mut Vec<(YamlValue, YamlValue)>, pairs: &[(YamlValue, Y
     }
 }
 
-fn check_collection_tag(tag: Option<&Tag>, expected: &str) -> Option<Error> {
-    let tag = tag?;
-    if tag.handle == "tag:yaml.org,2002:" && tag.suffix == expected {
-        return None;
+fn check_collection_tag(node: &Node<'_>, expected: &str) -> Result<()> {
+    let Some(tag) = node.tag() else {
+        return Ok(());
+    };
+    let tag = String::from_utf8_lossy(tag);
+    if tag == format!("tag:yaml.org,2002:{expected}") {
+        return Ok(());
     }
-    Some(Error::YamlUnsupported(format!(
-        "tag {}{}",
-        tag.handle, tag.suffix
-    )))
+    Err(Error::YamlUnsupported(format!("tag {tag}")))
 }
 
-fn resolve_scalar(raw: String, style: TScalarStyle, tag: Option<Tag>) -> Result<YamlValue> {
+fn resolve_scalar_node(node: &Node<'_>) -> Result<YamlValue> {
+    let raw = node.str().unwrap_or_default().to_string();
+    let tag = node
+        .tag()
+        .map(|bytes| String::from_utf8_lossy(bytes).into_owned());
+    resolve_scalar(raw, node.style(), tag.as_deref())
+}
+
+fn resolve_scalar(raw: String, style: Style, tag: Option<&str>) -> Result<YamlValue> {
     if let Some(tag) = tag {
-        return resolve_tagged_scalar(raw, style, &tag);
+        return resolve_tagged_scalar(raw, tag);
     }
-    if style != TScalarStyle::Plain {
-        return Ok(YamlValue::String(raw));
+    match style {
+        // `Any` is the synthesized empty-document root scalar.
+        Style::Plain | Style::Any => resolve_plain_scalar(&raw),
+        Style::SingleQuoted | Style::DoubleQuoted | Style::Literal | Style::Folded => {
+            Ok(YamlValue::String(raw))
+        }
     }
-    resolve_plain_scalar(&raw)
 }
 
-fn resolve_tagged_scalar(raw: String, _style: TScalarStyle, tag: &Tag) -> Result<YamlValue> {
-    if tag.handle == "!" {
-        // Non-specific tag: Psych's `! ''` (the emitter's nil-key
-        // spelling) reloads as the empty string.
+fn resolve_tagged_scalar(raw: String, tag: &str) -> Result<YamlValue> {
+    if tag.starts_with('!') {
+        // Non-specific ("!") or local tag: Psych's `! ''` (the
+        // emitter's nil-key spelling) reloads as the empty string.
         return Ok(YamlValue::String(raw));
     }
-    if tag.handle != "tag:yaml.org,2002:" {
-        return Err(Error::YamlUnsupported(format!(
-            "tag {}{}",
-            tag.handle, tag.suffix
-        )));
-    }
-    match tag.suffix.as_str() {
+    let Some(suffix) = tag.strip_prefix("tag:yaml.org,2002:") else {
+        return Err(Error::YamlUnsupported(format!("tag {tag}")));
+    };
+    match suffix {
         "str" => Ok(YamlValue::String(raw)),
         "int" => parse_int(&raw)
             .map(YamlValue::Int)

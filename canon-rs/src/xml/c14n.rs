@@ -1,10 +1,12 @@
-//! Inclusive C14N 1.1 canonicalization on moxml-rs, matching Ruby
-//! Canon's XML canonical form: whitespace-only character data is
-//! dropped (noblanks), relative namespace URIs are refused, and the
-//! moxml C14N serializer emits the canonical bytes.
+//! Inclusive C14N 1.1 canonicalization on the leptris engine,
+//! matching Ruby Canon's XML canonical form: whitespace-only
+//! character data is dropped (noblanks), relative namespace URIs are
+//! refused, and the leptris C14N serializer (the same engine the Ruby
+//! canon gem rides) emits the canonical bytes.
 
-use moxml::c14n::CanonicalizeOptions;
-use moxml::document::{Document, Error as MoxmlError, ParserPolicy};
+use leptris::{
+    c14n_canonicalize_with_comments, C14NVersion, Document, Element, NodeKind, ParseOptions,
+};
 
 use crate::error::{Error, Result};
 
@@ -20,38 +22,58 @@ pub fn canonicalize(xml: &str, with_comments: bool) -> Result<String> {
     let cleaned = strip_whitespace_only_text(xml);
     let doc = parse_document(&cleaned)?;
     validate_namespaces(&doc)?;
-    let options = CanonicalizeOptions { with_comments };
-    moxml::c14n::canonicalize(&doc, &options).map_err(|error| Error::C14n(error.to_string()))
+    c14n_canonicalize_with_comments(&doc, C14NVersion::V11, with_comments)
+        .map_err(|error| Error::C14n(error.to_string()))
 }
 
-/// Parses XML under a permissive-DOCTYPE policy (falling back to
-/// stripping an external DOCTYPE declaration, which moxml never
-/// resolves).
+/// Parses XML through the leptris engine, falling back to stripping a
+/// DOCTYPE declaration when the document does not parse with it.
 pub(crate) fn parse_document(xml: &str) -> Result<Document> {
-    let policy = ParserPolicy {
-        allow_doctype: true,
-        ..ParserPolicy::default()
-    };
-    match Document::parse_with(xml.as_bytes(), &policy) {
+    let options = ParseOptions::default();
+    match Document::parse_with_options(xml.as_bytes(), &options) {
         Ok(doc) => Ok(doc),
-        Err(MoxmlError::ExternalEntity) => {
-            let stripped = strip_doctype(xml).unwrap_or_else(|| xml.to_string());
-            Document::parse_with(stripped.as_bytes(), &policy)
-                .map_err(|error| Error::XmlParse(error.to_string()))
+        Err(error) => {
+            if let Some(stripped) = strip_doctype(xml) {
+                if let Ok(doc) = Document::parse_with_options(stripped.as_bytes(), &options) {
+                    return Ok(doc);
+                }
+            }
+            Err(Error::XmlParse(parse_error_text(error)))
         }
-        Err(error) => Err(Error::XmlParse(error.to_string())),
+    }
+}
+
+fn parse_error_text(error: leptris::Error) -> String {
+    match leptris::last_parse_error() {
+        Some(parse_error) if !parse_error.message.is_empty() => format!(
+            "{} (line {}, column {})",
+            parse_error.message, parse_error.line, parse_error.column
+        ),
+        _ => error.to_string(),
     }
 }
 
 /// Refuses relative namespace URIs (Canon's XML contract).
 pub(crate) fn validate_namespaces(doc: &Document) -> Result<()> {
-    for row in doc.element_rows() {
-        for decl in row.namespaces {
-            if decl.uri.is_empty() {
-                continue;
-            }
-            if !has_uri_scheme(&decl.uri) {
-                return Err(Error::XmlRelativeNamespaceUri(decl.uri));
+    if let Some(root) = doc.root() {
+        validate_element_namespaces(&root)?;
+    }
+    Ok(())
+}
+
+fn validate_element_namespaces(element: &Element<'_>) -> Result<()> {
+    for decl in element.namespace_declarations() {
+        if decl.uri.is_empty() {
+            continue;
+        }
+        if !has_uri_scheme(decl.uri) {
+            return Err(Error::XmlRelativeNamespaceUri(decl.uri.to_string()));
+        }
+    }
+    for node in element.child_nodes() {
+        if node.kind() == NodeKind::Element {
+            if let Some(child) = node.element() {
+                validate_element_namespaces(&child)?;
             }
         }
     }

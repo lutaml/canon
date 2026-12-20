@@ -3,8 +3,10 @@
 
 use std::collections::BTreeMap;
 
+use leptris::{Document, Element as LeptrisElement, NodeKind};
+
 use crate::compare::{DiffCode, DiffValue, Difference, Dimension, Profile};
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::util::{
     is_ascii_whitespace_only, normalize_line_endings, normalize_text_ascii, normalize_text_unicode,
 };
@@ -142,11 +144,20 @@ pub fn compare_with(first: &str, second: &str, profile: Profile) -> Result<XmlCo
     let doc_b = c14n::parse_document(&source_b)?;
     c14n::validate_namespaces(&doc_a)?;
     c14n::validate_namespaces(&doc_b)?;
-    let root_a = build_element(&doc_a, doc_a.root(), &BTreeMap::new())?;
-    let root_b = build_element(&doc_b, doc_b.root(), &BTreeMap::new())?;
+    let element_a = doc_a
+        .root()
+        .ok_or_else(|| Error::XmlParse("document has no root element".to_string()))?;
+    let element_b = doc_b
+        .root()
+        .ok_or_else(|| Error::XmlParse("document has no root element".to_string()))?;
+    let root_a = build_element(&element_a, &BTreeMap::new())?;
+    let root_b = build_element(&element_b, &BTreeMap::new())?;
     let mut differences = Vec::new();
     let root_path = format!("/{}[1]", root_a.local);
-    let equivalent = compare_elements(&root_a, &root_b, &root_path, &options, &mut differences);
+    let mut equivalent = compare_elements(&root_a, &root_b, &root_path, &options, &mut differences);
+    if !compare_document_siblings(&doc_a, &doc_b, &options, &mut differences) {
+        equivalent = false;
+    }
     Ok(XmlComparison {
         differences,
         equivalent,
@@ -199,56 +210,65 @@ impl XmlNode {
 }
 
 fn build_element(
-    doc: &moxml::document::Document,
-    id: moxml::document::NodeId,
+    element: &LeptrisElement<'_>,
     parent_scope: &BTreeMap<String, String>,
 ) -> Result<XmlElement> {
-    let name = doc
-        .name(id)
-        .map_err(|error| crate::error::Error::XmlParse(error.to_string()))?;
-    let local = name.local.clone();
-    let namespace = name.namespace.as_ref().map(|uri| uri.to_string());
-    let declarations = doc
-        .namespace_declarations(id)
-        .map_err(|error| crate::error::Error::XmlParse(error.to_string()))?;
+    let local = element.name().to_string();
+    let namespace = element.namespace_uri().map(str::to_string);
     let mut scope = parent_scope.clone();
-    for decl in declarations {
+    for decl in element.namespace_declarations() {
         let prefix = decl.prefix.unwrap_or_default();
         if prefix == "xml" && decl.uri == XML_NS {
             continue;
         }
-        scope.insert(prefix, decl.uri);
+        scope.insert(prefix.to_string(), decl.uri.to_string());
     }
     let mut attributes = Vec::new();
-    let raw_attributes = doc
-        .attributes(id)
-        .map_err(|error| crate::error::Error::XmlParse(error.to_string()))?;
-    for attr in raw_attributes {
+    let rows = element
+        .attribute_rows()
+        .map_err(|error| Error::XmlParse(error.to_string()))?;
+    for row in rows {
+        let local = match row.prefix.as_deref() {
+            Some(prefix) => row
+                .name
+                .strip_prefix(prefix)
+                .and_then(|rest| rest.strip_prefix(':'))
+                .unwrap_or(&row.name)
+                .to_string(),
+            None => row.name.clone(),
+        };
         attributes.push(XmlAttribute {
-            local: attr.name.local.clone(),
-            namespace: attr.name.namespace.as_ref().map(|uri| uri.to_string()),
-            value: attr.value.clone(),
+            local,
+            namespace: row.namespace,
+            value: row.value,
         });
     }
     let mut children: Vec<XmlNode> = Vec::new();
-    let raw_children = doc
-        .children(id)
-        .map_err(|error| crate::error::Error::XmlParse(error.to_string()))?;
-    for child in raw_children {
-        match child {
-            moxml::document::Child::Element(child_id) => {
-                let element = build_element(doc, child_id, &scope)?;
+    for child in element.child_nodes() {
+        match child.kind() {
+            NodeKind::Element => {
+                let child_element = child.element().ok_or_else(|| {
+                    Error::XmlParse("element node without an element".to_string())
+                })?;
+                let element = build_element(&child_element, &scope)?;
                 children.push(XmlNode::Element(element));
             }
-            moxml::document::Child::Text(text) | moxml::document::Child::CData(text) => {
-                push_text(&mut children, &text);
+            NodeKind::Text | NodeKind::CData => {
+                if let Some(text) = child.text() {
+                    push_text(&mut children, text);
+                }
             }
-            moxml::document::Child::Comment(text) => {
-                children.push(XmlNode::Comment(text));
+            NodeKind::Comment => {
+                if let Some(text) = child.text() {
+                    children.push(XmlNode::Comment(text.to_string()));
+                }
             }
-            moxml::document::Child::ProcessingInstruction { target, data } => {
+            NodeKind::Pi => {
+                let target = child.pi_target().unwrap_or_default().to_string();
+                let data = child.text().unwrap_or_default().to_string();
                 children.push(XmlNode::ProcessingInstruction { target, data });
             }
+            _ => {}
         }
     }
     Ok(XmlElement {
@@ -258,6 +278,147 @@ fn build_element(
         scope,
         children,
     })
+}
+
+#[derive(Debug, Clone, PartialEq)]
+enum DocumentSibling {
+    Comment(String),
+    ProcessingInstruction { target: String, data: String },
+}
+
+fn document_siblings(doc: &Document) -> Vec<DocumentSibling> {
+    let mut siblings = Vec::new();
+    for node in doc.children() {
+        match node.kind() {
+            NodeKind::Comment => {
+                if let Some(text) = node.text() {
+                    siblings.push(DocumentSibling::Comment(text.to_string()));
+                }
+            }
+            NodeKind::Pi => siblings.push(DocumentSibling::ProcessingInstruction {
+                target: node.pi_target().unwrap_or_default().to_string(),
+                data: node.text().unwrap_or_default().to_string(),
+            }),
+            _ => {}
+        }
+    }
+    siblings
+}
+
+fn document_sibling_value(siblings: &[DocumentSibling]) -> DiffValue {
+    DiffValue::Sequence(
+        siblings
+            .iter()
+            .map(|sibling| match sibling {
+                DocumentSibling::Comment(text) => DiffValue::String(format!("<!--{text}-->")),
+                DocumentSibling::ProcessingInstruction { target, data } => {
+                    DiffValue::String(format!("<?{target} {data}?>"))
+                }
+            })
+            .collect(),
+    )
+}
+
+fn push_document_sibling_diff(
+    differences: &mut Vec<Difference>,
+    code: DiffCode,
+    reason: &str,
+    a: &DocumentSibling,
+    b: &DocumentSibling,
+) {
+    push_diff(
+        differences,
+        "",
+        Dimension::TextContent,
+        code,
+        reason.to_string(),
+        Some(document_sibling_value(std::slice::from_ref(a))),
+        Some(document_sibling_value(std::slice::from_ref(b))),
+        true,
+    );
+}
+
+/// Compares document-level comments and processing instructions
+/// around the root element (Ruby Canon's `compare_document_siblings`).
+fn compare_document_siblings(
+    doc_a: &Document,
+    doc_b: &Document,
+    options: &XmlCompareOptions,
+    differences: &mut Vec<Difference>,
+) -> bool {
+    let siblings_a = document_siblings(doc_a);
+    let siblings_b = document_siblings(doc_b);
+    if siblings_a.len() != siblings_b.len() {
+        push_diff(
+            differences,
+            "",
+            Dimension::TextContent,
+            DiffCode::MissingNode,
+            "document-level comments/processing instructions differ".to_string(),
+            Some(document_sibling_value(&siblings_a)),
+            Some(document_sibling_value(&siblings_b)),
+            true,
+        );
+        return false;
+    }
+    let mut result = true;
+    for (a, b) in siblings_a.iter().zip(&siblings_b) {
+        match (a, b) {
+            (DocumentSibling::Comment(text_a), DocumentSibling::Comment(text_b)) => {
+                if options.comments == CommentsBehavior::Strict && text_a != text_b {
+                    push_document_sibling_diff(
+                        differences,
+                        DiffCode::UnequalNodeTypes,
+                        "document-level comments differ",
+                        a,
+                        b,
+                    );
+                    result = false;
+                }
+            }
+            (
+                DocumentSibling::ProcessingInstruction {
+                    target: target_a,
+                    data: data_a,
+                },
+                DocumentSibling::ProcessingInstruction {
+                    target: target_b,
+                    data: data_b,
+                },
+            ) => {
+                if target_a != target_b {
+                    push_document_sibling_diff(
+                        differences,
+                        DiffCode::UnequalNodeTypes,
+                        "document-level processing instructions differ",
+                        a,
+                        b,
+                    );
+                    result = false;
+                } else if data_a != data_b {
+                    push_document_sibling_diff(
+                        differences,
+                        DiffCode::UnequalTextContents,
+                        "document-level processing instruction content differs",
+                        a,
+                        b,
+                    );
+                    result = false;
+                }
+            }
+            _ => {
+                push_document_sibling_diff(
+                    differences,
+                    DiffCode::UnequalNodeTypes,
+                    "document-level node types differ",
+                    a,
+                    b,
+                );
+                result = false;
+            }
+        }
+    }
+    result
 }
 
 fn push_text(children: &mut Vec<XmlNode>, text: &str) {
