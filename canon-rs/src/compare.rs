@@ -559,7 +559,7 @@ impl CustomMatchOptions {
     ///
     /// Returns [`Error::UnsupportedProfile`] for a format/profile
     /// combination the format does not define (`Rendered` for JSON and
-    /// YAML).
+    /// YAML; every profile for the comparison-only `String` format).
     pub fn from_profile(format: Format, profile: Profile) -> Result<Self> {
         match format {
             Format::Xml => Ok(CustomMatchOptions::Xml(XmlMatchOptions::from_profile(
@@ -571,6 +571,10 @@ impl CustomMatchOptions {
             Format::Yaml => Ok(CustomMatchOptions::Yaml(YamlMatchOptions::from_profile(
                 profile,
             )?)),
+            Format::String => Err(Error::UnsupportedProfile {
+                format,
+                profile: profile.to_string(),
+            }),
         }
     }
 }

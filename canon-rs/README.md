@@ -82,6 +82,7 @@ canon-rs dogfoods the same native engine tier as the Ruby `canon` gem:
 | `Xml` | Inclusive C14N 1.1 via the `leptris` crate (`with_comments` toggle) | SHA-256 of the C14N form — matches `Canon.digest_xml` | Whitespace-only character data is dropped before parsing (Ruby Canon's `noblanks` policy). CDATA is escaped as text. Relative namespace URIs are refused with `Error::XmlRelativeNamespaceUri`. |
 | `Json` | RFC 8785 JCS matching `Canon::Json::JCS` | SHA-256 of the JCS form | UTF-16 code-unit key sort, ES6 number serialization, RFC 8785 §3.2.2.2 escapes, `-0.0` → `0`, duplicate-key / lone-surrogate / `> 2^53` integer / non-finite refusals. |
 | `Yaml` | Deterministic key-sorted YAML matching `Canon::Formatters::YamlFormatter` | SHA-256 of the YAML form — matches `Canon.digest_yaml` | Parsed on the `yeptris` DOM; see "Engines" and "Matched YAML subset" below. |
+| `String` | — (comparison-only format, matching Ruby Canon's `:string`) | — | Equivalence is exact string equality; `canonical_form` returns `Error::UnsupportedFormat`. |
 
 `ruby_canonical_form(format, content)` / `ruby_canonical_digest(format, content)`
 expose exact `Canon.format` / `Canon.digest` parity for all three formats.
@@ -191,8 +192,13 @@ model:
 
 ## Known limitations
 
-* `Html` and `String` formats from the Ruby gem are not implemented.
-* No C ABI / wasm-bindgen / Python bindings are included yet.
+* `Html` (and `Html4` / `Html5`) formats from the Ruby gem are not implemented:
+  the HTML canonical formatter (attribute sort, whitespace normalization,
+  block-element spacing) and the `HtmlComparator` whitespace-sensitivity
+  profiles are still Ruby-only — use the Ruby `canon` gem for HTML.
+* canon-rs ships no bindings of its own; the Ruby (magnus), Python and WASM
+  canonical-form/digest/equivalence surfaces live in `lutaml-rs` (`src/canon.rs`,
+  `ext/ruby/src/canon_api.rs`, `ext/python`, `src/portable/wasm.rs`).
 
 ## Development
 

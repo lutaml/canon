@@ -77,6 +77,9 @@ pub fn canonical_form_with(
         Format::Xml => xml::canonicalize(content, options.with_comments),
         Format::Json => json::jcs_canonicalize(content),
         Format::Yaml => yaml::canonical_form(content),
+        Format::String => Err(Error::UnsupportedFormat(
+            "string is a comparison-only format with no canonical form".to_string(),
+        )),
     }
 }
 
@@ -117,6 +120,9 @@ pub fn ruby_canonical_form(format: Format, content: &str) -> Result<String> {
         Format::Xml => xml::canonicalize(content, false),
         Format::Json => json::canon_form_formatter(content),
         Format::Yaml => yaml::canonical_form(content),
+        Format::String => Err(Error::UnsupportedFormat(
+            "string is a comparison-only format with no canonical form".to_string(),
+        )),
     }
 }
 
@@ -307,6 +313,36 @@ pub fn diff_with_options(
                 equivalent: result.equivalent,
             })
         }
+        Format::String => Ok(string_comparison(format, first, second, options.profile)),
+    }
+}
+
+fn string_comparison(
+    format: Format,
+    first: &str,
+    second: &str,
+    profile: Profile,
+) -> ComparisonResult {
+    let equivalent = first == second;
+    let differences = if equivalent {
+        Vec::new()
+    } else {
+        vec![Difference {
+            path: String::new(),
+            dimension: Dimension::TextContent,
+            code: DiffCode::UnequalTextContents,
+            reason: "strings differ".to_string(),
+            value_a: Some(DiffValue::String(first.to_string())),
+            value_b: Some(DiffValue::String(second.to_string())),
+            normative: true,
+        }]
+    };
+    ComparisonResult {
+        format,
+        profile,
+        profile_definition: None,
+        differences,
+        equivalent,
     }
 }
 

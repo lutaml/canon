@@ -598,3 +598,28 @@ fn custom_match_options_and_profile_definitions() {
     );
     assert!(profile.equivalent(Format::Xml, xml_a, xml_b).unwrap());
 }
+
+#[test]
+fn string_format_compares_plain_text() {
+    assert_eq!("string".parse::<Format>().unwrap(), Format::String);
+    assert_eq!(Format::String.as_str(), "string");
+    assert!(equivalent(Format::String, "same text", "same text").unwrap());
+    assert!(!equivalent(Format::String, "a", "b").unwrap());
+
+    let result = diff_with_profile(Format::String, "a", "b", Profile::Default).unwrap();
+    assert!(!result.equivalent);
+    assert_eq!(result.differences.len(), 1);
+    assert_eq!(result.differences[0].code, DiffCode::UnequalTextContents);
+    assert_eq!(result.differences[0].dimension, Dimension::TextContent);
+
+    // Comparison-only: no canonical form in either the JCS or the Ruby
+    // formatter lane.
+    assert!(matches!(
+        canonical_form(Format::String, "x").unwrap_err(),
+        Error::UnsupportedFormat(_)
+    ));
+    assert!(matches!(
+        ruby_canonical_form(Format::String, "x").unwrap_err(),
+        Error::UnsupportedFormat(_)
+    ));
+}
