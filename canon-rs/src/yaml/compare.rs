@@ -1,9 +1,10 @@
 //! YAML comparison oracle and structured diff matching Ruby Canon's
 //! `YamlComparator` / internal `RubyObjectComparator`.
 
-use crate::compare::{DiffCode, DiffValue, Difference, Dimension, Profile};
-use crate::error::{Error, Result};
-use crate::format::Format;
+use crate::compare::{
+    DiffCode, DiffValue, Difference, Dimension, KeyOrderBehavior, Profile, YamlMatchOptions,
+};
+use crate::error::Result;
 use crate::yaml::{parser, YamlValue};
 
 /// Outcome of comparing two YAML value trees.
@@ -23,16 +24,21 @@ pub struct YamlComparison {
 /// [`Error::UnsupportedProfile`] for profiles YAML does not define
 /// (`Rendered`).
 pub fn compare_with(first: &str, second: &str, profile: Profile) -> Result<YamlComparison> {
-    let strict_key_order = match profile {
-        Profile::Strict => true,
-        Profile::Default | Profile::SpecFriendly | Profile::ContentOnly => false,
-        Profile::Rendered => {
-            return Err(Error::UnsupportedProfile {
-                format: Format::Yaml,
-                profile: profile.to_string(),
-            });
-        }
-    };
+    compare_with_options(first, second, &YamlMatchOptions::from_profile(profile)?)
+}
+
+/// Compares two YAML documents under explicit per-dimension match
+/// options.
+///
+/// # Errors
+///
+/// Returns parse errors when either document is malformed.
+pub fn compare_with_options(
+    first: &str,
+    second: &str,
+    options: &YamlMatchOptions,
+) -> Result<YamlComparison> {
+    let strict_key_order = options.key_order == KeyOrderBehavior::Strict;
     let a = parser::parse(&crate::util::normalize_line_endings(first))?;
     let b = parser::parse(&crate::util::normalize_line_endings(second))?;
     Ok(compare(&a, &b, strict_key_order))

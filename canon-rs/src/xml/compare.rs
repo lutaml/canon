@@ -5,7 +5,10 @@ use std::collections::BTreeMap;
 
 use leptris::{Document, Element as LeptrisElement, NodeKind};
 
-use crate::compare::{DiffCode, DiffValue, Difference, Dimension, Profile};
+use crate::compare::{
+    AttributeOrder, AttributeValues, CommentsBehavior, DiffCode, DiffValue, Difference, Dimension,
+    ElementPosition, NamespacePrefix, Profile, TextBehavior, XmlMatchOptions,
+};
 use crate::error::{Error, Result};
 use crate::util::{
     is_ascii_whitespace_only, normalize_line_endings, normalize_text_ascii, normalize_text_unicode,
@@ -23,105 +26,6 @@ pub struct XmlComparison {
     pub equivalent: bool,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum TextBehavior {
-    Strict,
-    Normalize,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum AttributeValues {
-    Strict,
-    Normalize,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum AttributeOrder {
-    Strict,
-    Ignore,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum ElementPosition {
-    Strict,
-    Ignore,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum CommentsBehavior {
-    Strict,
-    Ignore,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum NamespacePrefix {
-    Significant,
-    Ignore,
-}
-
-#[derive(Clone, Copy)]
-struct XmlCompareOptions {
-    text_content: TextBehavior,
-    attribute_values: AttributeValues,
-    attribute_order: AttributeOrder,
-    element_position: ElementPosition,
-    comments: CommentsBehavior,
-    namespace_prefix: NamespacePrefix,
-    canonicalize_first: bool,
-}
-
-impl XmlCompareOptions {
-    fn resolve(profile: Profile) -> XmlCompareOptions {
-        match profile {
-            Profile::Default => XmlCompareOptions {
-                text_content: TextBehavior::Strict,
-                attribute_values: AttributeValues::Strict,
-                attribute_order: AttributeOrder::Ignore,
-                element_position: ElementPosition::Strict,
-                comments: CommentsBehavior::Strict,
-                namespace_prefix: NamespacePrefix::Significant,
-                canonicalize_first: false,
-            },
-            Profile::Strict => XmlCompareOptions {
-                text_content: TextBehavior::Strict,
-                attribute_values: AttributeValues::Strict,
-                attribute_order: AttributeOrder::Strict,
-                element_position: ElementPosition::Strict,
-                comments: CommentsBehavior::Strict,
-                namespace_prefix: NamespacePrefix::Significant,
-                canonicalize_first: false,
-            },
-            Profile::Rendered => XmlCompareOptions {
-                text_content: TextBehavior::Normalize,
-                attribute_values: AttributeValues::Strict,
-                attribute_order: AttributeOrder::Ignore,
-                element_position: ElementPosition::Strict,
-                comments: CommentsBehavior::Ignore,
-                namespace_prefix: NamespacePrefix::Significant,
-                canonicalize_first: false,
-            },
-            Profile::SpecFriendly => XmlCompareOptions {
-                text_content: TextBehavior::Normalize,
-                attribute_values: AttributeValues::Normalize,
-                attribute_order: AttributeOrder::Ignore,
-                element_position: ElementPosition::Ignore,
-                comments: CommentsBehavior::Ignore,
-                namespace_prefix: NamespacePrefix::Ignore,
-                canonicalize_first: false,
-            },
-            Profile::ContentOnly => XmlCompareOptions {
-                text_content: TextBehavior::Normalize,
-                attribute_values: AttributeValues::Normalize,
-                attribute_order: AttributeOrder::Ignore,
-                element_position: ElementPosition::Ignore,
-                comments: CommentsBehavior::Ignore,
-                namespace_prefix: NamespacePrefix::Ignore,
-                canonicalize_first: true,
-            },
-        }
-    }
-}
-
 /// Compares two XML documents under a Ruby Canon profile.
 ///
 /// # Errors
@@ -129,7 +33,22 @@ impl XmlCompareOptions {
 /// Returns parse/canonicalization errors for malformed XML or relative
 /// namespace URIs.
 pub fn compare_with(first: &str, second: &str, profile: Profile) -> Result<XmlComparison> {
-    let options = XmlCompareOptions::resolve(profile);
+    compare_with_options(first, second, &XmlMatchOptions::from_profile(profile))
+}
+
+/// Compares two XML documents under explicit per-dimension match
+/// options.
+///
+/// # Errors
+///
+/// Returns parse/canonicalization errors for malformed XML or relative
+/// namespace URIs.
+pub fn compare_with_options(
+    first: &str,
+    second: &str,
+    options: &XmlMatchOptions,
+) -> Result<XmlComparison> {
+    let options = *options;
     let source_a = if options.canonicalize_first {
         c14n::canonicalize(first, false)?
     } else {
@@ -343,7 +262,7 @@ fn push_document_sibling_diff(
 fn compare_document_siblings(
     doc_a: &Document,
     doc_b: &Document,
-    options: &XmlCompareOptions,
+    options: &XmlMatchOptions,
     differences: &mut Vec<Difference>,
 ) -> bool {
     let siblings_a = document_siblings(doc_a);
@@ -453,7 +372,7 @@ fn is_whitespace_only_for_exclusion(text: &str) -> bool {
     normalize_text_unicode(text).is_empty()
 }
 
-fn visible_children<'a>(element: &'a XmlElement, options: &XmlCompareOptions) -> Vec<&'a XmlNode> {
+fn visible_children<'a>(element: &'a XmlElement, options: &XmlMatchOptions) -> Vec<&'a XmlNode> {
     let preserve = whitespace_preserved(element) && options.text_content == TextBehavior::Strict;
     element
         .children
@@ -527,7 +446,7 @@ fn compare_elements(
     a: &XmlElement,
     b: &XmlElement,
     path: &str,
-    options: &XmlCompareOptions,
+    options: &XmlMatchOptions,
     differences: &mut Vec<Difference>,
 ) -> bool {
     if a.local != b.local {
@@ -576,7 +495,7 @@ fn compare_namespaces(
     a: &XmlElement,
     b: &XmlElement,
     path: &str,
-    options: &XmlCompareOptions,
+    options: &XmlMatchOptions,
     differences: &mut Vec<Difference>,
 ) -> bool {
     match options.namespace_prefix {
@@ -665,10 +584,7 @@ fn prefix_suffix(prefix: &str) -> String {
     }
 }
 
-fn processed_attributes(
-    element: &XmlElement,
-    options: &XmlCompareOptions,
-) -> Vec<(String, String)> {
+fn processed_attributes(element: &XmlElement, options: &XmlMatchOptions) -> Vec<(String, String)> {
     element
         .attributes
         .iter()
@@ -686,7 +602,7 @@ fn compare_attributes(
     a: &XmlElement,
     b: &XmlElement,
     path: &str,
-    options: &XmlCompareOptions,
+    options: &XmlMatchOptions,
     differences: &mut Vec<Difference>,
 ) -> bool {
     let attrs_a = processed_attributes(a, options);
@@ -814,7 +730,7 @@ fn compare_children(
     a: &XmlElement,
     b: &XmlElement,
     path: &str,
-    options: &XmlCompareOptions,
+    options: &XmlMatchOptions,
     differences: &mut Vec<Difference>,
 ) -> bool {
     if options.comments == CommentsBehavior::Ignore {
@@ -909,7 +825,7 @@ fn compare_element_children(
     children_a: &[&XmlNode],
     children_b: &[&XmlNode],
     path: &str,
-    options: &XmlCompareOptions,
+    options: &XmlMatchOptions,
     differences: &mut Vec<Difference>,
 ) -> bool {
     let elems_a: Vec<(usize, &XmlElement)> = children_a
@@ -1201,7 +1117,7 @@ fn compare_positional_children(
     children_a: &[&XmlNode],
     children_b: &[&XmlNode],
     path: &str,
-    options: &XmlCompareOptions,
+    options: &XmlMatchOptions,
     differences: &mut Vec<Difference>,
 ) -> bool {
     let mut result = true;
@@ -1254,7 +1170,7 @@ fn compare_node_pair(
     a: &XmlNode,
     b: &XmlNode,
     path: &str,
-    options: &XmlCompareOptions,
+    options: &XmlMatchOptions,
     differences: &mut Vec<Difference>,
 ) -> bool {
     match (a, b) {
@@ -1374,7 +1290,7 @@ fn compare_text(
     text_a: &str,
     text_b: &str,
     path: &str,
-    options: &XmlCompareOptions,
+    options: &XmlMatchOptions,
     differences: &mut Vec<Difference>,
 ) -> bool {
     let text_a = normalize_line_endings(text_a);

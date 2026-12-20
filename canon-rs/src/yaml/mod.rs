@@ -4,7 +4,7 @@ mod compare;
 mod emitter;
 mod parser;
 
-pub use compare::compare_with;
+pub use compare::{compare_with, compare_with_options};
 pub use emitter::canonical_form;
 pub use parser::parse;
 

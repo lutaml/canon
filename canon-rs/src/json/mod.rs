@@ -5,7 +5,7 @@ mod jcs;
 mod parser;
 mod ruby_formatter;
 
-pub use compare::compare_with;
+pub use compare::{compare_with, compare_with_options};
 pub use jcs::{canonicalize as jcs_canonicalize, serialize as jcs_serialize};
 pub use parser::parse;
 pub use ruby_formatter::canonical_form as canon_form_formatter;

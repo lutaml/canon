@@ -550,3 +550,51 @@ fn xml_document_level_siblings_participate_in_comparison() {
         .iter()
         .any(|d| d.normative && d.code == DiffCode::UnequalNodeTypes));
 }
+
+#[test]
+fn custom_match_options_and_profile_definitions() {
+    use canon_rs::{
+        equivalent_with_match_options, AttributeOrder, CommentsBehavior, CustomMatchOptions,
+        JsonMatchOptions, KeyOrderBehavior, ProfileDefinition,
+    };
+
+    // Custom XML option hash: ignore comments, keep strict otherwise.
+    let mut xml_options = canon_rs::XmlMatchOptions::from_profile(Profile::Default);
+    xml_options.comments = CommentsBehavior::Ignore;
+    let comment_options = CustomMatchOptions::Xml(xml_options);
+    let xml_a = "<root><!-- a --><x/></root>";
+    let xml_b = "<root><!-- b --><x/></root>";
+    assert!(equivalent_with_match_options(Format::Xml, xml_a, xml_b, &comment_options).unwrap());
+    assert!(!equivalent(Format::Xml, xml_a, xml_b).unwrap());
+
+    // Strict preset rejects reordered attributes; the custom hash
+    // with attribute_order ignored accepts them.
+    let attr_a = "<r b=\"2\" a=\"1\"/>";
+    let attr_b = "<r a=\"1\" b=\"2\"/>";
+    assert!(!equivalent_with_profile(Format::Xml, attr_a, attr_b, Profile::Strict).unwrap());
+    let mut xml_options = canon_rs::XmlMatchOptions::from_profile(Profile::Strict);
+    xml_options.attribute_order = AttributeOrder::Ignore;
+    let attr_options = CustomMatchOptions::Xml(xml_options);
+    assert!(equivalent_with_match_options(Format::Xml, attr_a, attr_b, &attr_options).unwrap());
+
+    // JSON custom key-order option.
+    let json_a = "{\"a\":1,\"b\":2}";
+    let json_b = "{\"b\":2,\"a\":1}";
+    assert!(equivalent(Format::Json, json_a, json_b).unwrap());
+    let strict_json = CustomMatchOptions::Json(JsonMatchOptions {
+        key_order: KeyOrderBehavior::Strict,
+    });
+    assert!(!equivalent_with_match_options(Format::Json, json_a, json_b, &strict_json).unwrap());
+
+    // A named custom profile definition carries the profile name on
+    // its results.
+    let profile = ProfileDefinition::new("comments_ignored_xml", comment_options);
+    assert_eq!(profile.name(), "comments_ignored_xml");
+    let result = profile.diff(Format::Xml, xml_a, xml_b).unwrap();
+    assert!(result.is_equivalent());
+    assert_eq!(
+        result.profile_definition.as_deref(),
+        Some("comments_ignored_xml")
+    );
+    assert!(profile.equivalent(Format::Xml, xml_a, xml_b).unwrap());
+}

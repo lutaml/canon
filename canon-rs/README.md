@@ -117,6 +117,36 @@ respected. JSON/YAML compare value trees with Ruby `RubyObjectComparator`
 semantics and emit the same difference paths/codes (`missing_hash_key`,
 `unequal_hash_key_order`, `unequal_array_lengths`, `unequal_primitives`, …).
 
+### Custom match options and profile definitions
+
+`diff_with_match_options` / `equivalent_with_match_options` take explicit
+per-dimension options instead of a preset profile (Ruby Canon's `match:`
+hash):
+
+```rust
+use canon_rs::{
+    equivalent_with_match_options, CommentsBehavior, CustomMatchOptions, Format,
+    Profile, XmlMatchOptions,
+};
+
+let mut xml = XmlMatchOptions::from_profile(Profile::Default);
+xml.comments = CommentsBehavior::Ignore;
+let options = CustomMatchOptions::Xml(xml);
+assert!(equivalent_with_match_options(
+    Format::Xml,
+    "<root><!-- a --><x/></root>",
+    "<root><!-- b --><x/></root>",
+    &options,
+)?);
+```
+
+`XmlMatchOptions` exposes the XML dimensions (`text_content`,
+`attribute_values`, `attribute_order`, `element_position`, `comments`,
+`namespace_prefix`, `canonicalize_first`) and `JsonMatchOptions` /
+`YamlMatchOptions` expose `key_order`. A named custom profile is a
+`ProfileDefinition::new(name, options)`; its `diff` / `equivalent` methods run
+the comparison and set `ComparisonResult.profile_definition` to the name.
+
 ## Matched YAML subset
 
 Parsing follows Psych/YAML 1.1 plain-scalar resolution for the supported data
@@ -162,9 +192,6 @@ model:
 ## Known limitations
 
 * `Html` and `String` formats from the Ruby gem are not implemented.
-* Custom match-option hashes and custom profile definitions are not exposed;
-  only the five preset `Profile` variants are supported. `rendered` is an
-  XML-only profile.
 * No C ABI / wasm-bindgen / Python bindings are included yet.
 
 ## Development
