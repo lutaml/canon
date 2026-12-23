@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "json"
 
 RSpec.describe Canon::Json::JCS do
   def canonicalize(json)
@@ -94,14 +93,14 @@ RSpec.describe Canon::Json::JCS do
     }.each do |name, src|
       it "escapes #{name} per JSON.stringify" do
         escaped = canonicalize({ "k" => src })
-        raw = JSON.parse(escaped)
+        raw = Canon::JsonParsing.parse(escaped)
         expect(raw).to eq({ "k" => src })
       end
     end
 
     it "keeps the RFC example string byte-exact" do
       # the RFC example's string value: € $ U+000F LF A ' B " \ \ " /
-      src = JSON.parse('"\\u20ac$\\u000F\\u000aA\'\\u0042\\u0022\\u005c\\\\\\"/"')
+      src = Canon::JsonParsing.parse('"\\u20ac$\\u000F\\u000aA\'\\u0042\\u0022\\u005c\\\\\\"/"')
       out = canonicalize({ "string" => src })
       # canonical escaping: € and $ verbatim,  lowercase, \n
       # short form, ' B verbatim, \" for the quote, \\\\ for the two

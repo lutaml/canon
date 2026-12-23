@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "benchmark/ips"
-require "json"
 require "securerandom"
 require "stringio"
 require "time"
@@ -164,11 +163,11 @@ module Performance
             }
           end,
         }
-        JSON.generate(data)
+        Canon::JsonParsing.generate(data)
       end
 
       def generate_yaml(items: DEFAULT_ITEMS)
-        JSON.parse(generate_json(items: items)).to_yaml
+        Canon::JsonParsing.parse(generate_json(items: items)).to_yaml
       end
 
       def generate_large_xml(items: 500)
@@ -295,7 +294,7 @@ module Performance
         Canon.format_xml(DataGenerator.generate_xml(items: @items,
                                                     with_namespaces: true))
       when :json_format
-        Canon.format_json(JSON.parse(DataGenerator.generate_json(items: @items)))
+        Canon.format_json(Canon::JsonParsing.parse(DataGenerator.generate_json(items: @items)))
       when :yaml_format
         Canon.format_yaml(YAML.safe_load(DataGenerator.generate_yaml(items: @items),
                                          permitted_classes: [Time]))
@@ -309,5 +308,5 @@ end
 if $PROGRAM_NAME == __FILE__
   report = Performance::Report.new
   report.run_all
-  puts JSON.generate(report.as_json)
+  puts Canon::JsonParsing.generate(report.as_json)
 end

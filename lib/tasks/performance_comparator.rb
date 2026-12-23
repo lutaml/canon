@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "json"
 require "open3"
 require "fileutils"
 require "table_tennis"
@@ -119,8 +118,8 @@ class PerformanceComparator
       raise "Benchmark failed for #{label}: #{stderr}\n#{stdout}"
     end
 
-    JSON.parse(stdout)
-  rescue JSON::ParserError => e
+    Canon::JsonParsing.parse(stdout)
+  rescue ::Yeptris::JSON::ParseError => e
     raise "Invalid JSON from #{label}: #{e.message}"
   end
 

@@ -30,7 +30,7 @@ LANES = {
   "equiv_xml" => -> { Canon::Comparison.equivalent?(XML_DOC, XML_VARIANT, format: :xml) },
   "equiv_json" => -> { Canon::Comparison.equivalent?(JSON_DOC, JSON_VARIANT, format: :json) },
   "equiv_yaml" => -> { Canon::Comparison.equivalent?(YAML_DOC, YAML_VARIANT, format: :yaml) },
-  "jcs" => -> { Canon::Json::JCS.canonicalize(JSON.parse(JSON_DOC)) },
+  "jcs" => -> { Canon::Json::JCS.canonicalize(Canon::JsonParsing.parse(JSON_DOC)) },
 }.freeze
 
 RSpec.describe "allocation budgets", if: ENV["CANON_BUDGET_LANE"] == "1" do

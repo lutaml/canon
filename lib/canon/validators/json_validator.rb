@@ -1,12 +1,10 @@
 # frozen_string_literal: true
 
-require "json"
-
 module Canon
   module Validators
     # Validator for JSON input
     #
-    # Validates JSON input using Ruby's JSON parser.
+    # Validates JSON input using the yeptris JSON parser.
     # Raises detailed ValidationError with position information
     # when malformed JSON is detected.
     class JsonValidator < BaseValidator
@@ -30,9 +28,9 @@ module Canon
         return if input.strip.empty?
 
         Canon::JsonParsing.parse(input)
-      rescue JSON::ParserError => e
+      rescue ::Yeptris::JSON::ParseError => e
         # Extract position from error message
-        position = extract_position(e.message)
+        position = extract_position(e.message, input)
 
         raise Canon::ValidationError.new(
           clean_error_message(e.message),
@@ -45,14 +43,24 @@ module Canon
 
       # Extract line and column from JSON error message
       #
+      # Yeptris reports a byte offset ("not strict JSON at byte N");
+      # the offset maps to a line/column against the input.
+      #
       # @param message [String] The error message
+      # @param input [String, nil] The input JSON string
       # @return [Hash] Hash with :line and :column keys
-      def self.extract_position(message)
+      def self.extract_position(message, input = nil)
         line = nil
         column = nil
 
-        # JSON errors often report character position
-        if message =~ /at line (\d+), column (\d+)/i
+        if (match = /at byte (\d+)/i.match(message))
+          offset = match[1].to_i
+          if input.is_a?(String) && input.valid_encoding?
+            prefix = input.byteslice(0, offset).to_s
+            line = prefix.count("\n") + 1
+            column = prefix.rpartition("\n").last.to_s.length + 1
+          end
+        elsif message =~ /at line (\d+), column (\d+)/i
           line = ::Regexp.last_match(1).to_i
           column = ::Regexp.last_match(2).to_i
         elsif /at character offset (\d+)/i.match?(message)

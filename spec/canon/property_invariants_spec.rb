@@ -66,12 +66,12 @@ RSpec.describe "canonical-form property invariants" do
 
   it "respects equivalence: shuffled JSON keys answer identical bytes" do
     cases.each do |c|
-      doc = JSON.parse(c[:json])
+      doc = Canon::JsonParsing.parse(c[:json])
       rng = Random.new(c[:id].hash)
       shuffled = FormatGenerator.deep_shuffle_hash(doc, rng)
-      expect(format_as(JSON.generate(shuffled), :json)).to eq(format_as(c[:json], :json)),
-                                                           "#{c[:id]}: key order changed the " \
-                                                           "canonical JSON bytes"
+      expect(format_as(Canon::JsonParsing.generate(shuffled), :json)).to eq(format_as(c[:json], :json)),
+                                                                         "#{c[:id]}: key order changed the " \
+                                                                         "canonical JSON bytes"
     end
   end
 

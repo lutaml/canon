@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "json"
-
 module Canon
   module Json
     # RFC 8785 — the I-JSON Canonicalization Scheme (JCS).
@@ -25,7 +23,7 @@ module Canon
       #   already-parsed Ruby object graph
       # @return [String] the RFC 8785 canonical form
       def canonicalize(json)
-        doc = json.is_a?(String) ? ::JSON.parse(json) : json
+        doc = json.is_a?(String) ? Canon::JsonParsing.parse(json) : json
         serialize(doc)
       end
 

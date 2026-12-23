@@ -30,7 +30,8 @@ comparison, testing, digital signatures, and human-readable output."
   spec.required_ruby_version = ">= 2.7.0"
 
   spec.add_dependency "diff-lcs"
-  spec.add_dependency "json"
+  # JSON runs on the yeptris C engine (Yeptris::JSON): the stdlib json
+  # gem is not a dependency of canon.
   # Nokogiri is deliberately NOT a runtime dependency: canon's XML engine
   # runs on moxml's leptris adapter, which ships native gems for every
   # platform (nokogiri has no prebuilt for aarch64-mingw-ucrt and friends).

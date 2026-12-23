@@ -607,10 +607,9 @@ module Canon
         ]
       when :ruby_object
         # For Ruby objects, format as JSON for display
-        require "json"
         [
-          JSON.pretty_generate(expected),
-          JSON.pretty_generate(actual),
+          Canon::JsonParsing.pretty_generate(expected),
+          Canon::JsonParsing.pretty_generate(actual),
         ]
       else
         # Default case including :string format

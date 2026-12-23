@@ -17,7 +17,7 @@ RSpec.describe Canon::PrettyPrinter::Json do
 
       it "preserves all data" do
         result = subject.format(json_content)
-        parsed = JSON.parse(result)
+        parsed = Canon::JsonParsing.parse(result)
         expect(parsed["name"]).to eq("test")
         expect(parsed["value"]).to eq(123)
       end
@@ -62,7 +62,7 @@ RSpec.describe Canon::PrettyPrinter::Json do
       it "formats arrays correctly" do
         result = subject.format(array_json)
         expect(result).to include("  \"items\": [")
-        parsed = JSON.parse(result)
+        parsed = Canon::JsonParsing.parse(result)
         expect(parsed["items"]).to eq([1, 2, 3])
       end
     end

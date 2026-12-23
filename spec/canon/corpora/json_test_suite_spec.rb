@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "json"
 
 # Canon-level gate over the vendored JSONTestSuite (TODO.sota/06,
 # W2.1): y_* cases must accept, canonicalize to a fixed point, and
@@ -53,7 +52,7 @@ RSpec.describe "JSONTestSuite canon-level gate" do
         # decision (the duplicate-key pair: JSONTestSuite tags y_
         # because RFC 8259 allows duplicates syntactically, but
         # canon's strict surface rejects them by contract) — owned,
-        # not a parse bug. A bare JSON::ParserError below still fails.
+        # not a parse bug. A bare Yeptris::JSON::ParseError below still fails.
         next
       end
       twice = JsonSuiteGate.format_or_raise(once)
@@ -61,7 +60,7 @@ RSpec.describe "JSONTestSuite canon-level gate" do
       unless Canon::Comparison.equivalent?(c[:json], once, format: :json)
         failures << "#{c[:id]}: canonical form not equivalent to source"
       end
-    rescue Canon::Error, JSON::ParserError
+    rescue Canon::Error, Yeptris::JSON::ParseError
       failures << "#{c[:id]}: rejected but tagged y_"
     end
     expect(failures).to be_empty, failures.join("\n")
@@ -72,7 +71,7 @@ RSpec.describe "JSONTestSuite canon-level gate" do
     reject.each do |c|
       once = JsonSuiteGate.format_or_raise(c[:json])
       accepted << c[:id] if once
-    rescue Canon::Error, JSON::ParserError
+    rescue Canon::Error, Yeptris::JSON::ParseError
       next
     end
     expect(accepted).to be_empty, "n_ cases canon accepted:\n#{accepted.join("\n")}"
@@ -83,7 +82,7 @@ RSpec.describe "JSONTestSuite canon-level gate" do
     impl_defined.each do |c|
       once = begin
         JsonSuiteGate.format_or_raise(c[:json])
-      rescue Canon::Error, JSON::ParserError
+      rescue Canon::Error, Yeptris::JSON::ParseError
         next
       end
       twice = JsonSuiteGate.format_or_raise(once)

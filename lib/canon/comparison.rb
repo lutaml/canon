@@ -621,8 +621,7 @@ module Canon
             doc.to_s
           end
         when :json
-          require "json"
-          JSON.pretty_generate(doc)
+          Canon::JsonParsing.pretty_generate(doc)
         when :yaml
           Canon::YamlParsing.dump(doc)
         else

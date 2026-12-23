@@ -120,39 +120,9 @@ RSpec.describe "YAML engine parity" do
     end
   end
 
-  it "JSON duplicate keys follow the resolved json gem's own verdict" do
-    canon_loaded = begin
-      Canon::JsonParsing.parse('{"a":1,"a":2}')
-    rescue JSON::ParserError
-      :raised
-    end
-    stdlib = begin
-      JSON.parse('{"a":1,"a":2}')
-    rescue JSON::ParserError
-      :raised
-    end
-    expect(canon_loaded).to eq(stdlib)
-    begin
-      require "yeptris"
-      yeptris = begin
-        Yeptris::JSON.load('{"a":1,"a":2}')
-      rescue StandardError
-        :raised
-      end
-      lane = begin
-        native = defined?(Yeptris::Native) ? "yes" : "no"
-        marshal = Yeptris::FFI::MARSHAL_STRICT_DUP
-        "yeptris=#{Gem.loaded_specs['yeptris']&.version} json=#{JSON::VERSION} " \
-          "Native=#{native} MARSHAL_STRICT_DUP=#{marshal}"
-      rescue StandardError
-        "lane diagnostics unavailable"
-      end
-      expect(yeptris).to eq(stdlib),
-                         "duplicate-key verdict drift (#{lane}): " \
-                         "stdlib=#{stdlib.inspect} yeptris=#{yeptris.inspect}"
-    rescue LoadError
-      skip "yeptris not installed"
-    end
+  it "rejects duplicate object keys (the strict JSON surface)" do
+    expect { Canon::JsonParsing.parse('{"a":1,"a":2}') }
+      .to raise_error(Yeptris::JSON::ParseError)
   end
 
   # Dump-lane parity: format_yaml's emitter must stay byte-identical
@@ -173,14 +143,14 @@ RSpec.describe "YAML engine parity" do
     expect(deep_equal?(canon_loaded, psych_loaded)).to be(true)
   end
 
-  # JSON parsing parity (yeptris uses Yeptris::YAML.load's JSON
-  # auto-detection — native materializer). Pending cases are
-  # YAML-only (#30/#31 do not apply to JSON; #29 fixed in 0.1.12).
+  # JSON parse/generate round-trip through the yeptris surface (the
+  # JSON lane is yeptris-only — no stdlib json gem).
   JSON_PARITY_CASES.each do |name, json|
-    it "parses JSON #{name} identically to JSON.parse" do
+    it "parses JSON #{name} and round-trips it through the yeptris surface" do
       canon_loaded = Canon::JsonParsing.parse(json.dup)
-      stdlib_loaded = JSON.parse(json)
-      expect(deep_equal?(canon_loaded, stdlib_loaded)).to be(true)
+      regenerated = Canon::JsonParsing.generate(canon_loaded)
+      expect(deep_equal?(Canon::JsonParsing.parse(regenerated), canon_loaded))
+        .to be(true)
     end
   end
 end

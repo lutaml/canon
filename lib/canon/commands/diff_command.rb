@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "json"
 require "yaml"
 
 module Canon
@@ -89,7 +88,7 @@ module Canon
         exit result.equivalent? ? 0 : 1
       rescue Errno::ENOENT => e
         abort "Error: #{e.message}"
-      rescue JSON::ParserError => e
+      rescue ::Yeptris::JSON::ParseError => e
         abort "Error parsing JSON: #{e.message}"
       rescue Psych::SyntaxError => e
         abort "Error parsing YAML: #{e.message}"

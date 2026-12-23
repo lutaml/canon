@@ -1,32 +1,38 @@
 # frozen_string_literal: true
 
-require "json"
+require "yeptris"
 
 module Canon
-  # The only place canon talks to a JSON engine. The yeptris fast path
-  # (fused C-API materializer) engages through Yeptris::JSON.load —
-  # the strict JSON surface pinned to exact JSON.parse semantics
-  # upstream; without the native materializer the stdlib parser
-  # serves, unchanged.
-  # Errors normalize to JSON::ParserError so canon's rescues hold on
-  # both engines.
+  # The only place canon talks to a JSON engine: the yeptris C engine
+  # (Yeptris::JSON — the strict JSON surface pinned to exact
+  # JSON.parse semantics upstream). Canon does not use the stdlib
+  # json gem.
   module JsonParsing
     module_function
 
+    # Parse a JSON document.
+    #
+    # @param json [String] the JSON text
+    # @return [Object] the parsed Ruby document
     def parse(json)
-      if Canon::YamlBackend.json_yeptris?
-        begin
-          # The strict JSON surface — spec-pinned to exact JSON.parse
-          # semantics upstream, deliberately separate from the YAML
-          # (Psych-contract) surface, which applies the YAML 1.1 quirk
-          # table to JSON-shaped input.
-          ::Yeptris::JSON.load(json)
-        rescue ::Yeptris::JSON::ParseError, ::Yeptris::ParseError => e
-          raise JSON::ParserError, e.message
-        end
-      else
-        JSON.parse(json)
-      end
+      ::Yeptris::JSON.load(json)
+    end
+
+    # Generate compact JSON text.
+    #
+    # @param obj [Object] the Ruby document
+    # @return [String] the JSON text
+    def generate(obj)
+      ::Yeptris::JSON.dump(obj)
+    end
+
+    # Generate pretty-printed JSON text.
+    #
+    # @param obj [Object] the Ruby document
+    # @param indent [String] the indent string
+    # @return [String] the JSON text
+    def pretty_generate(obj, indent: "  ")
+      ::Yeptris::JSON.dump(obj, pretty: true, indent: indent)
     end
   end
 end
