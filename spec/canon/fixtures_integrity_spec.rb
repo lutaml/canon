@@ -120,11 +120,11 @@ RSpec.describe "Fixture Files Integrity" do
       Dir.glob("spec/fixtures/json/*.json").each do |fixture_file|
         it "preserves all information in #{File.basename(fixture_file)}" do
           original_content = File.read(fixture_file)
-          original_obj = JSON.parse(original_content)
+          original_obj = Canon::JsonParsing.parse(original_content)
 
           # Format with c14n mode
           formatted_content = Canon.format(original_content, :json)
-          formatted_obj = JSON.parse(formatted_content)
+          formatted_obj = Canon::JsonParsing.parse(formatted_content)
 
           # Deep comparison of objects (using Ruby's JSON parser, not Canon)
           expect(formatted_obj).to eq(original_obj)
@@ -136,12 +136,12 @@ RSpec.describe "Fixture Files Integrity" do
       Dir.glob("spec/fixtures/json/*.json").each do |fixture_file|
         it "preserves all information in #{File.basename(fixture_file)}" do
           original_content = File.read(fixture_file)
-          original_obj = JSON.parse(original_content)
+          original_obj = Canon::JsonParsing.parse(original_content)
 
           # Format with pretty mode
           pretty_printer = Canon::PrettyPrinter::Json.new(indent: 2)
           formatted_content = pretty_printer.format(original_content)
-          formatted_obj = JSON.parse(formatted_content)
+          formatted_obj = Canon::JsonParsing.parse(formatted_content)
 
           # Deep comparison of objects (using Ruby's JSON parser, not Canon)
           expect(formatted_obj).to eq(original_obj)

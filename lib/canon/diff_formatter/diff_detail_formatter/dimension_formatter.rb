@@ -672,17 +672,14 @@ expand_difference: false)
         # @param value [Object] Value to format
         # @return [String] Formatted value
         def self.format_json_value(value)
-          require "json"
-
           case value
           when String
-            # Use JSON.generate for proper, well-tested escaping
-            JSON.generate(value)
+            # JSON string escaping
+            Canon::JsonParsing.generate(value)
           when Numeric, TrueClass, FalseClass, NilClass
             value.to_s
           else
-            # Use JSON.pretty_generate for complex types
-            JSON.pretty_generate(value)
+            Canon::JsonParsing.pretty_generate(value)
           end
         rescue StandardError
           value.inspect

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "json"
-
 module Canon
   module Comparison
     # JSON comparison class
@@ -46,8 +44,8 @@ module Canon
           if opts[:verbose]
             preprocessed = lambda do
               [
-                obj1.is_a?(String) ? obj1 : JSON.pretty_generate(obj1),
-                obj2.is_a?(String) ? obj2 : JSON.pretty_generate(obj2),
+                obj1.is_a?(String) ? obj1 : Canon::JsonParsing.pretty_generate(obj1),
+                obj2.is_a?(String) ? obj2 : Canon::JsonParsing.pretty_generate(obj2),
               ]
             end
 
@@ -69,7 +67,7 @@ module Canon
 
           begin
             Canon::JsonParsing.parse(obj)
-          rescue JSON::ParserError
+          rescue ::Yeptris::JSON::ParseError
             obj
           end
         end

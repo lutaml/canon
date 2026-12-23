@@ -401,11 +401,11 @@ compare_against: nil)
             }
           end,
         }
-        JSON.generate(data)
+        Canon::JsonParsing.generate(data)
       end
 
       def generate_yaml(items: DEFAULT_ITEMS)
-        data = JSON.parse(generate_json(items: items))
+        data = Canon::JsonParsing.parse(generate_json(items: items))
         data.to_yaml
       end
 
@@ -572,7 +572,7 @@ compare_against: nil)
       measure { Canon.format_xml(xml) }
     when :json_format
       json = DataGenerator.generate_json(items: @items)
-      data = JSON.parse(json)
+      data = Canon::JsonParsing.parse(json)
       measure { Canon.format_json(data) }
     when :yaml_format
       yaml = DataGenerator.generate_yaml(items: @items)

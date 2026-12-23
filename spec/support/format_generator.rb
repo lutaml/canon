@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "json"
 require "yaml"
 
 # Seeded corpus generator for the canonical-form property suites
@@ -19,7 +18,7 @@ module FormatGenerator
         rng = Random.new((seed * 1_000_000) + i)
         {
           id: "gen #{seed}/#{i}",
-          json: JSON.generate(json_value(rng, 0)),
+          json: Canon::JsonParsing.generate(json_value(rng, 0)),
           yaml: YAML.dump(yaml_safe(json_value(rng, 0))),
           xml: xml_doc(rng),
           html: html_doc(rng),
