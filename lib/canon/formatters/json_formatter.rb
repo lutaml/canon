@@ -6,28 +6,7 @@ module Canon
     class JsonFormatter
       def self.format(json)
         parsed = parse(json)
-        reject_non_finite!(parsed)
         Canon::JsonParsing.pretty_generate(sort_json_keys(parsed))
-      end
-
-      # Overflow numbers parse to ±Infinity, which JSON cannot
-      # represent: the rejection is canon's, so raise own error
-      # (the i_number_real_*_overflow corpus family). Yeptris::JSON.dump
-      # would otherwise serialize them as their string spellings.
-      def self.reject_non_finite!(value)
-        case value
-        when Hash
-          value.each_value { |item| reject_non_finite!(item) }
-        when Array
-          value.each { |item| reject_non_finite!(item) }
-        when Float
-          return if value.finite?
-
-          raise Canon::ValidationError.new(
-            "JSON cannot represent #{value}: number out of range",
-            format: :json,
-          )
-        end
       end
 
       def self.parse(json)
@@ -39,6 +18,12 @@ module Canon
         Canon::JsonParsing.parse(json)
       end
 
+      # Build a key-sorted copy of the document and reject non-finite
+      # numbers in the same walk. Overflow numbers parse to ±Infinity,
+      # which JSON cannot represent: the rejection is canon's, so raise
+      # own error (the i_number_real_*_overflow corpus family).
+      # Yeptris::JSON.dump would otherwise serialize them as their
+      # string spellings.
       def self.sort_json_keys(obj)
         case obj
         when Hash
@@ -50,6 +35,13 @@ module Canon
           sorted
         when Array
           obj.map { |item| sort_json_keys(item) }
+        when Float
+          return obj if obj.finite?
+
+          raise Canon::ValidationError.new(
+            "JSON cannot represent #{obj}: number out of range",
+            format: :json,
+          )
         else
           obj
         end
