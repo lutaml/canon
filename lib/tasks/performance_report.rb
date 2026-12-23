@@ -5,6 +5,7 @@ require "securerandom"
 require "stringio"
 require "time"
 require "yaml"
+require "yeptris"
 
 lib_path = File.expand_path(File.join(__dir__, "..", "..", "lib"))
 $LOAD_PATH.unshift(lib_path) unless $LOAD_PATH.include?(lib_path)
@@ -163,11 +164,14 @@ module Performance
             }
           end,
         }
-        Canon::JsonParsing.generate(data)
+        # Yeptris::JSON directly: the comparator runs this script against
+        # the base branch's Canon too, which may not expose the branch's
+        # Canon::JsonParsing helpers.
+        ::Yeptris::JSON.dump(data)
       end
 
       def generate_yaml(items: DEFAULT_ITEMS)
-        Canon::JsonParsing.parse(generate_json(items: items)).to_yaml
+        ::Yeptris::JSON.load(generate_json(items: items)).to_yaml
       end
 
       def generate_large_xml(items: 500)
@@ -294,7 +298,7 @@ module Performance
         Canon.format_xml(DataGenerator.generate_xml(items: @items,
                                                     with_namespaces: true))
       when :json_format
-        Canon.format_json(Canon::JsonParsing.parse(DataGenerator.generate_json(items: @items)))
+        Canon.format_json(::Yeptris::JSON.load(DataGenerator.generate_json(items: @items)))
       when :yaml_format
         Canon.format_yaml(YAML.safe_load(DataGenerator.generate_yaml(items: @items),
                                          permitted_classes: [Time]))
@@ -308,5 +312,5 @@ end
 if $PROGRAM_NAME == __FILE__
   report = Performance::Report.new
   report.run_all
-  puts Canon::JsonParsing.generate(report.as_json)
+  puts Yeptris::JSON.dump(report.as_json)
 end
