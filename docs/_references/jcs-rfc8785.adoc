@@ -39,7 +39,8 @@ raise `Canon::Json::JCS::Error`.
 == 3. Entry points
 
 `canonicalize(json)` accepts a JSON string (parsed through
-`JSON.parse`) or an already-parsed Ruby graph; `serialize(value)`
+`Canon::JsonParsing.parse` — yeptris' strict JSON surface) or an
+already-parsed Ruby graph; `serialize(value)`
 skips the parse. The canonical form is byte-stable across
 platforms and suitable for hashing and signing.
 
