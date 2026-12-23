@@ -980,12 +980,12 @@ Canon is engine-agnostic across its formats:
   HTML display modes, canonical formatters, and the semantic data model.
   `CANON_XML_BACKEND=nokogiri|moxml` forces either engine; parity between the
   two is spec-gated (`spec/canon/xml/engine_parity_spec.rb`).
-* **JSON**: yeptris' strict JSON surface when the native materializer is
-  installed (platform gems — zero compilation), the stdlib JSON extension
-  otherwise. `CANON_YAML_BACKEND=psych` forces stdlib.
-* **YAML**: Psych by default; yeptris (≈3x loads) behind
-  `CANON_YAML_BACKEND=yeptris`. Parity is spec-gated
-  (`spec/canon/yaml_engine_parity_spec.rb`).
+* **JSON**: yeptris' strict JSON surface (`Yeptris::JSON` via
+  `Canon::JsonParsing`); yeptris is a required gem (platform gems — zero
+  compilation) and there is no stdlib JSON fallback.
+* **YAML**: yeptris when loadable (the default — ≈3x loads, byte-parity
+  with Psych), Psych otherwise; `CANON_YAML_BACKEND=psych` forces Psych.
+  Parity is spec-gated (`spec/canon/yaml_engine_parity_spec.rb`).
 
 === SAX Parser
 

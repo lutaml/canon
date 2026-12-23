@@ -55,7 +55,8 @@ of whether display preprocessing is enabled:
   tab → `⇥`, U+00A0 → `␣`) to every content character in the output.
 * **HTML** — Similar to XML.
 * **JSON** — Calls `Canon.format(doc, :json)` (re-serializes via
-  `JSON.pretty_generate`), producing consistent 2-space indented JSON.
+  `Canon::JsonParsing.pretty_generate`), producing consistent 2-space
+  indented JSON.
 * **YAML** — Calls `Canon.format(doc, :yaml)`.
 
 This layer runs on the strings that arrive at the by-line formatter, whatever
