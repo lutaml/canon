@@ -8,7 +8,12 @@ module Canon
     # Inherits shared comparison functionality from MarkupComparator.
     class XmlComparator < MarkupComparator
       # Default comparison options for XML
-      DEFAULT_OPTS = {
+      #
+      # GLOBAL READ-ONLY content: published deep-frozen on the main Ractor
+      # so worker Ractors read the same table — a shallow-frozen Hash is
+      # unshareable, and matching raised Ractor::IsolationError on it
+      # (canon#366).
+      DEFAULT_OPTS = Canon::RactorSupport.shareable_value(
         # Structural filtering options
         ignore_children: false,
         ignore_text_nodes: false,
@@ -30,7 +35,7 @@ module Canon
 
         # Diff display options
         diff: nil,
-      }.freeze
+      )
 
       class << self
         # Compare two XML nodes for equivalence

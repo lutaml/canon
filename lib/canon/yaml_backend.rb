@@ -19,15 +19,28 @@ module Canon
   module YamlBackend
     VALID_BACKENDS = %i[psych yeptris].freeze
 
+    # The Ractor-local bag slot the resolved backend is memoised in
+    # (see Canon::RactorSupport.local).
+    ACTIVE_KEY = :yaml_backend_active
+    private_constant :ACTIVE_KEY
+
     class << self
+      # The active backend, resolved once per Ractor.
+      #
+      # The memo is per-Ractor Context, never a module ivar a worker
+      # wrote: Ruby forbids that, so the first YAML call in a worker raised
+      # Ractor::IsolationError (canon#375). The main Ractor keeps its memo
+      # in the module ivar, a worker in its own bag. The engine is a process
+      # level fact, so a worker adopts what the main Ractor resolved and only
+      # probes for itself when it arrives first — probing cannot be relied on
+      # off the main Ractor on Ruby 3.3, where the engine's own lazily
+      # required constants are unreachable.
       def active
-        @active ||= begin
-          wanted = forced || (yeptris_available? ? :yeptris : :psych)
-          # A forced yeptris without a loadable gem/native lib must
-          # degrade to Psych, not NameError in the gateway.
-          wanted = :psych if wanted == :yeptris && !yeptris_available?
-          wanted
+        unless Canon::RactorSupport.main_ractor?
+          return @active || (Canon::RactorSupport.local[ACTIVE_KEY] ||= detect)
         end
+
+        @active ||= detect
       end
 
       def psych?
@@ -38,8 +51,14 @@ module Canon
         active == :yeptris
       end
 
+      # Clears this Ractor's memo so the backend is resolved again (specs
+      # and ENV changes). Resets the current Ractor's state.
       def reset!
-        @active = nil
+        if Canon::RactorSupport.main_ractor?
+          @active = nil
+        else
+          Canon::RactorSupport.local.delete(ACTIVE_KEY)
+        end
       end
 
       def yeptris_available?
@@ -50,6 +69,16 @@ module Canon
       end
 
       private
+
+      # Resolve the backend for this Ractor: an explicit CANON_YAML_BACKEND
+      # wins, otherwise the engine follows availability.
+      def detect
+        wanted = forced || (yeptris_available? ? :yeptris : :psych)
+        # A forced yeptris without a loadable gem/native lib must
+        # degrade to Psych, not NameError in the gateway.
+        wanted = :psych if wanted == :yeptris && !yeptris_available?
+        wanted
+      end
 
       def forced
         value = ENV["CANON_YAML_BACKEND"].to_s.downcase

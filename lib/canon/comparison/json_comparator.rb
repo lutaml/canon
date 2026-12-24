@@ -5,7 +5,12 @@ module Canon
     # JSON comparison class
     # Delegates to RubyObjectComparator for actual comparison logic
     class JsonComparator
-      DEFAULT_OPTS = {
+      #
+      # GLOBAL READ-ONLY content: published deep-frozen on the main Ractor
+      # so worker Ractors read the same table — a shallow-frozen Hash is
+      # unshareable, and matching raised Ractor::IsolationError on it
+      # (canon#366).
+      DEFAULT_OPTS = Canon::RactorSupport.shareable_value(
         verbose: false,
         match_profile: nil,
         match: nil,
@@ -13,7 +18,7 @@ module Canon
         global_profile: nil,
         global_options: nil,
         diff: nil,
-      }.freeze
+      )
 
       class << self
         def parse(obj)
