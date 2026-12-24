@@ -1205,6 +1205,25 @@ Leave `CANON_XML_BACKEND` unset (or `=moxml`) for Ractor-compiled
 processes: the default engine is moxml with the leptris adapter whenever
 leptris is installed.
 
+=== Comparison and diff formatting in a worker
+
+`Canon::Comparison.equivalent?` (XML included, verbose too) and
+`Canon::DiffFormatter` run inside a worker and answer what the main Ractor
+answers. Two pieces of state used to stop them:
+
+* `Canon::Comparison::WhitespaceSensitivity` memoized the resolved
+  whitespace element sets in a module ivar while a comparison ran; the
+  cache is Context now — the main Ractor keeps the module ivar, a worker
+  its own bag (`Canon::RactorSupport.local`).
+* `Canon::DiffFormatter::Theme`'s tables were shallow-frozen constants
+  whose nested hashes a worker could not read; they are global read-only
+  content now — deep-frozen and shareable at load, read by every Ractor
+  (`Theme[]` still hands out a mutable deep copy).
+
+Colourized reports are the one formatting branch that is main-Ractor-only:
+`use_color: true` goes through the paint gem, whose palette cache is a
+module ivar, so a worker renders with `use_color: false`.
+
 The conformance suite lives in `spec/canon/ractor/`: cold and warm worker
 canonicalization, three-worker runs, main-vs-worker digest parity, and the
 Nokogiri guard.

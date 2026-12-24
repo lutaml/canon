@@ -37,6 +37,11 @@ module Canon
       # hundred bytes until the next clear.
       RESOLVED_SETS_LIMIT = 1024
 
+      # Worker Ractor memo bag key for the resolved-sets cache below
+      # (see Canon::RactorSupport.local).
+      RESOLVED_SETS_CACHE_KEY = :whitespace_resolved_sets_cache
+      private_constant :RESOLVED_SETS_CACHE_KEY
+
       class << self
         # Classify the whitespace behaviour for an element using ancestor walk.
         # Results are cached per element per match_opts (classify runs
@@ -256,9 +261,23 @@ module Canon
         end
 
         def resolved_sets_entry(match_opts)
-          cache = (@resolved_sets_cache ||= {}.compare_by_identity)
+          cache = resolved_sets_cache
           cache.clear if cache.size >= RESOLVED_SETS_LIMIT
           cache[match_opts] ||= [nil, nil, nil]
+        end
+
+        # Per-Ractor Context: the resolved-sets cache is written while a
+        # comparison runs, so the main Ractor keeps the module ivar and
+        # a worker keeps its own in the Ractor-local bag — Ruby forbids
+        # a non-main Ractor from setting a module ivar
+        # (lutaml/canon#361).
+        def resolved_sets_cache
+          if Canon::RactorSupport.main_ractor?
+            @resolved_sets_cache ||= {}.compare_by_identity
+          else
+            Canon::RactorSupport.local[RESOLVED_SETS_CACHE_KEY] ||=
+              {}.compare_by_identity
+          end
         end
 
         # Per-match_opts classification map (slot 3 of the resolved
