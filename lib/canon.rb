@@ -53,22 +53,87 @@ module Canon
     end
   end
 
-  # Define shorthand methods for each supported format
-  # Creates parse_{format} and format_{format} methods
-  SUPPORTED_FORMATS.each do |format|
-    next if format == :string # comparison-only format, no formatter
+  # The format shorthands: parse_{format}, format_{format} and
+  # digest_{format} for every formatter-backed format in
+  # SUPPORTED_FORMATS (+:string+ is comparison-only and has none).
+  #
+  # These are plain +def+s, not methods generated from a block: Ruby
+  # refuses to call a Proc-defined method outside the Ractor that defined
+  # it, so generating the family from a block made the whole shorthand API
+  # raise "defined with an un-shareable Proc in a different Ractor" inside
+  # a worker (lutaml/canon#365). The format list is small and closed, so
+  # the methods are spelled out; SUPPORTED_FORMATS names the list and
+  # {get_formatter} resolves it.
+  def self.parse_xml(content)
+    parse(content, :xml)
+  end
 
-    define_singleton_method("parse_#{format}") do |content|
-      parse(content, format)
-    end
+  def self.parse_yaml(content)
+    parse(content, :yaml)
+  end
 
-    define_singleton_method("format_#{format}") do |content|
-      format(content, format)
-    end
+  def self.parse_json(content)
+    parse(content, :json)
+  end
 
-    define_singleton_method("digest_#{format}") do |content, algorithm: Canon::Digest::DEFAULT_ALGORITHM|
-      Canon::Digest.digest(content, format, algorithm: algorithm)
-    end
+  def self.parse_html(content)
+    parse(content, :html)
+  end
+
+  def self.parse_html4(content)
+    parse(content, :html4)
+  end
+
+  def self.parse_html5(content)
+    parse(content, :html5)
+  end
+
+  def self.format_xml(content)
+    format(content, :xml)
+  end
+
+  def self.format_yaml(content)
+    format(content, :yaml)
+  end
+
+  def self.format_json(content)
+    format(content, :json)
+  end
+
+  def self.format_html(content)
+    format(content, :html)
+  end
+
+  def self.format_html4(content)
+    format(content, :html4)
+  end
+
+  def self.format_html5(content)
+    format(content, :html5)
+  end
+
+  def self.digest_xml(content, algorithm: Canon::Digest::DEFAULT_ALGORITHM)
+    digest(content, :xml, algorithm: algorithm)
+  end
+
+  def self.digest_yaml(content, algorithm: Canon::Digest::DEFAULT_ALGORITHM)
+    digest(content, :yaml, algorithm: algorithm)
+  end
+
+  def self.digest_json(content, algorithm: Canon::Digest::DEFAULT_ALGORITHM)
+    digest(content, :json, algorithm: algorithm)
+  end
+
+  def self.digest_html(content, algorithm: Canon::Digest::DEFAULT_ALGORITHM)
+    digest(content, :html, algorithm: algorithm)
+  end
+
+  def self.digest_html4(content, algorithm: Canon::Digest::DEFAULT_ALGORITHM)
+    digest(content, :html4, algorithm: algorithm)
+  end
+
+  def self.digest_html5(content, algorithm: Canon::Digest::DEFAULT_ALGORITHM)
+    digest(content, :html5, algorithm: algorithm)
   end
 
   # The canonical digest of a document (W5.3): the hash of its

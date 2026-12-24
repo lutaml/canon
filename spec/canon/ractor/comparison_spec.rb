@@ -9,9 +9,11 @@ require "support/ractor_worker"
 # every main-Ractor registration, and a worker's own registrations stay in
 # that worker's bag (lutaml/canon#366, #375).
 #
-# The DSL block a profile is defined with is deliberately not exercised in a
-# worker here: ProfileDefinition's generated methods are Proc-backed and
-# Ruby refuses to call them off the main Ractor (lutaml/canon#365).
+# The DSL block a profile is defined with is exercised in a worker below:
+# its dimension setters are plain `def`s, so a worker can define a profile
+# of its own (lutaml/canon#365 — they used to be Proc-backed, which made
+# every DSL block raise "defined with an un-shareable Proc in a different
+# Ractor" off the main Ractor).
 RSpec.describe "Canon::Comparison across Ractors" do
   include RactorWorkerSupport
 
@@ -76,6 +78,111 @@ RSpec.describe "Canon::Comparison across Ractors" do
         puts "RACTOR_OK"
       RUBY
       expect_worker_ok(out, status)
+    end
+  end
+
+  describe "the profile definition DSL" do
+    # Every dimension setter and every plain DSL method, recorded the same
+    # way on the child's main Ractor (the parity reference) and in a worker.
+    def define_full_profile_script
+      <<~RUBY
+        def full_profile
+          Canon::Comparison::ProfileDefinition.define(:full) do
+            text_content :normalize
+            structural_whitespace :normalize
+            attribute_presence :ignore
+            attribute_order :ignore
+            attribute_values :compact
+            element_position :ignore
+            comments :ignore
+            preprocessing :rendered
+            similarity_threshold 0.5
+          end
+        end
+      RUBY
+    end
+
+    it "records every dimension a profile block sets in a worker" do
+      script = resolve_comparison_lane + define_full_profile_script + <<~'RUBY'
+        expected = full_profile
+
+        got = worker_value(Ractor.new { full_profile })
+        raise "worker profile: #{got.inspect}" unless got == expected
+        raise "dimensions lost: #{got.inspect}" unless got.keys.size == 9
+        puts "RACTOR_OK"
+      RUBY
+      out, status = run_worker_script(script)
+      expect_worker_ok(out, status)
+    end
+
+    it "defines a profile through the public DSL in a worker" do
+      out, status = run_worker_script(resolve_comparison_lane + <<~'RUBY')
+        expected = Canon::Comparison::ProfileDefinition.define(:reference) do
+          text_content :normalize
+          attribute_values :compact
+          comments :ignore
+        end
+
+        ractor = Ractor.new do
+          Canon::Comparison.define_profile(:in_worker) do
+            text_content :normalize
+            attribute_values :compact
+            comments :ignore
+          end
+          [Canon::Comparison.load_profile(:in_worker),
+           Canon::Comparison.available_profiles.include?(:in_worker)]
+        end
+        got = worker_value(ractor)
+        raise "worker profile: #{got.inspect}" unless got == [expected, true]
+        raise "worker registration reached the main Ractor" if Canon::Comparison.available_profiles.include?(:in_worker)
+        puts "RACTOR_OK"
+      RUBY
+      expect_worker_ok(out, status)
+    end
+
+    it "rejects an invalid behavior with the main Ractor's error" do
+      out, status = run_worker_script(resolve_comparison_lane + <<~'RUBY')
+        def invalid_profile
+          Canon::Comparison::ProfileDefinition.define(:invalid) do
+            text_content :no_such_behavior
+          end
+          "no error raised"
+        rescue Canon::Comparison::ProfileError => e
+          "#{e.class}: #{e.message}"
+        end
+
+        main_error = invalid_profile
+        raise "main Ractor accepted the profile: #{main_error.inspect}" unless main_error.start_with?("Canon::Comparison::ProfileError")
+
+        got = worker_value(Ractor.new { invalid_profile })
+        raise "worker error: #{got.inspect}" unless got == main_error
+        puts "RACTOR_OK"
+      RUBY
+      expect_worker_ok(out, status)
+    end
+
+    describe "in the main Ractor" do
+      # The loop that used to generate the setters also guaranteed a setter
+      # per dimension; this takes over that guarantee for the spelled-out
+      # methods, key by key.
+      it "has a setter that records its own key for every dimension" do
+        definition = Canon::Comparison::ProfileDefinition
+
+        expect(definition::VALID_DIMENSIONS.all? { |dimension| definition.method_defined?(dimension) })
+          .to be(true)
+
+        settings = definition.define(:every_dimension) do
+          text_content :normalize
+          structural_whitespace :normalize
+          attribute_presence :strict
+          attribute_order :strict
+          attribute_values :strip
+          element_position :strict
+          comments :strict
+        end
+
+        expect(settings.keys).to match_array(definition::VALID_DIMENSIONS)
+      end
     end
   end
 
