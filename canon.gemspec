@@ -41,7 +41,7 @@ comparison, testing, digital signatures, and human-readable output."
   # moxml 0.6.0 removed the Opal surface (lutaml/moxml#516, the
   # cross-language program's phase 4); canon runs on the leptris
   # adapter and is unaffected on CRuby. Owner call: forward-pin the
-  # 0.6 series alongside lutaml-model (lutaml/lutaml-model#1062).
+  # 0.6 series alongside lutaml (lutaml/lutaml#1062).
   spec.add_dependency "moxml", "~> 0.6.56"
   spec.add_dependency "paint"
   spec.add_dependency "rainbow"
