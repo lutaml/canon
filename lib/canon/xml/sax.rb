@@ -42,10 +42,10 @@ module Canon
         # Drive `builder` with the runtime's SAX engine.
         def parse(xml_string, builder)
           xml_string = strip_bom(xml_string)
-          if RUBY_ENGINE == "opal" || Canon::XmlParsing.moxml_adapter_name != :nokogiri
-            MoxmlDriver.new(builder).parse(xml_string)
-          else
+          if Canon::XmlParsing.moxml_adapter_name == :nokogiri
             NokogiriDriver.new(builder).parse(xml_string)
+          else
+            MoxmlDriver.new(builder).parse(xml_string)
           end
           nil
         end
@@ -56,10 +56,10 @@ module Canon
         def probe(xml_string)
           probe = Probe.new
           xml_string = strip_bom(xml_string)
-          if RUBY_ENGINE == "opal" || Canon::XmlParsing.moxml_adapter_name != :nokogiri
-            MoxmlDriver.new(probe).parse(xml_string)
-          else
+          if Canon::XmlParsing.moxml_adapter_name == :nokogiri
             NokogiriDriver.new(probe).parse(xml_string)
+          else
+            MoxmlDriver.new(probe).parse(xml_string)
           end
           probe
         end

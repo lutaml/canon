@@ -43,8 +43,6 @@ module Canon
       end
 
       def yeptris_available?
-        return false if RUBY_ENGINE == "opal"
-
         require "yeptris"
         Yeptris::YAML.respond_to?(:load)
       rescue LoadError, StandardError

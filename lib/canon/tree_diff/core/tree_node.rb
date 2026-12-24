@@ -448,8 +448,7 @@ module Canon
 
         # True when the supplied source node is a Nokogiri node that
         # exposes an XPath via +path+. Nokogiri nodes arrive from user
-        # input under any engine, so this is a type check; the constant
-        # is guarded for Opal.
+        # input under any engine, so this is a type check.
         def nokogiri_source?(node)
           return false unless defined?(Nokogiri)
 

@@ -39,7 +39,6 @@ module Canon
       # forces the stdlib lane.
       def self.native_canonicalize(xml, with_comments)
         return nil if with_comments
-        return nil if RUBY_ENGINE == "opal"
         return nil if ENV["CANON_C14N_BACKEND"].to_s.casecmp("ruby").zero?
         return nil unless Canon::XmlBackend.moxml? &&
           Canon::XmlParsing.moxml_adapter_name == :leptris

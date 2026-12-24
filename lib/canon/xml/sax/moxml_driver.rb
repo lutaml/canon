@@ -3,7 +3,7 @@
 module Canon
   module Xml
     module Sax
-      # moxml SAX driver (rexml adapter under Opal). moxml splits namespace
+      # moxml SAX driver. moxml splits namespace
       # declarations out of the attribute hash and reports them separately,
       # so this driver recombines them as inline "xmlns"/"xmlns:prefix"
       # pairs to match the builder's engine-neutral protocol.
