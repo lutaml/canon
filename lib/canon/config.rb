@@ -540,4 +540,16 @@ module Canon
       { xml: @xml, html: @html, json: @json, yaml: @yaml, string: @string }
     end
   end
+
+  # The Config helpers all sit on the resolver path a worker Ractor
+  # reaches (`Config#build_resolver`), and a non-main Ractor cannot
+  # autoload on Ruby 3.3 — so they resolve here, with Config, on the main
+  # Ractor that loads it. `Canon::ColorDetector` is read by the color
+  # default every instance resolves, so it resolves with them.
+  CONFIG_HELPERS = [
+    Config::ConfigDSL, Config::EnvProvider, Config::EnvSchema,
+    Config::OverrideResolver, Config::ProfileLoader, Config::TypeConverter,
+    ColorDetector
+  ].freeze
+  private_constant :CONFIG_HELPERS
 end
