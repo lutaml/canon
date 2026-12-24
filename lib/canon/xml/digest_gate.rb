@@ -42,7 +42,6 @@ module Canon
       end
 
       def available?
-        return false if RUBY_ENGINE == "opal"
         return false unless Canon::XmlBackend.moxml? &&
           Canon::XmlParsing.moxml_adapter_name == :leptris
 
@@ -143,7 +142,7 @@ module Canon
         digest = root.digest(drop_ws_text: true)
         # nil digest means the adapter has no Merkle support — never
         # treat two nils as equal (that would false-positive under
-        # Opal / non-leptris backends where every tree digests nil).
+        # non-leptris backends where every tree digests nil).
         return nil if digest.nil?
 
         [digest, skeleton]

@@ -1,11 +1,8 @@
 # frozen_string_literal: true
 
-# digest/sha256 must load explicitly: `defined?(Digest::SHA256)` is
-# nil for a pending autoload (Ruby never resolves autoloads in
-# defined?), which silently routed CRuby through the per-character
-# Opal fallback — ~2 allocations per input byte on every cached
-# document-parse key.
-require "digest/sha2" unless RUBY_ENGINE == "opal"
+# digest/sha256 must load explicitly so Digest::SHA256 is available
+# to the cache keys.
+require "digest/sha2"
 
 module Canon
   # Cache for expensive operations during document comparison
@@ -106,15 +103,7 @@ module Canon
 
       # Generate a hash string for cache keys
       def content_hash(content)
-        if defined?(Digest::SHA256)
-          Digest::SHA256.hexdigest(content)[0..16]
-        else
-          # Opal fallback: simple string hash
-          h = content.each_char.reduce(0) do |acc, c|
-            ((acc * 31) + c.ord) & 0xFFFFFFFF
-          end
-          h.to_s(16).rjust(8, "0")
-        end
+        ::Digest::SHA256.hexdigest(content)[0..16]
       end
 
       # Get or create cache for a category

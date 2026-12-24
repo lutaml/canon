@@ -44,13 +44,6 @@ pending, verified 2026-11-05). Constraints live in the gemspec only;
 Gemfile/Gemfile.local
 are untracked verification lanes.
 
-|Opal lane
-|Retired
-|moxml 0.6 deleted the Opal surface (moxml#516), so canon's opal
-workflow, `spec:opal` task, `:opal` group, and smoke spec are gone.
-The `RUBY_ENGINE == "opal"` branches in lib stay for the moxml-ts wasm
-migration (moxml#489).
-
 |Subset-xpath mini engine (`lib/canon/xml/xpath_engine.rb`)
 |Shipped (canon#308, 0.3.123)
 |The `..` and `@attr` step forms are implemented under a linear
@@ -201,9 +194,7 @@ entity/encoding divergences — its own follow-up issue.
 
 |moxml 0.6 admission
 |Shipped (0.8.156; line now at 0.8.169)
-|`>= 0.5.139, < 0.7`; the Opal boot lane pins moxml 0.5.x locally in
-`opal.yml` (Gemfile-append + plain `bundle update moxml` — bundler 4
-removed `update --version`) until the moxml-ts wasm migration.
+|`>= 0.5.139, < 0.7`.
 
 |The native emission lane fix series + the constructed-model wire form (the uniword corpus, 2026-11-05/08)
 |Shipped (0.8.165-0.8.173)

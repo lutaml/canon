@@ -14,9 +14,8 @@ module Canon
         # and tab indentation (moxml#153/#155/#156) and runs faster
         # since moxml#158, with the #167 escaping race fixed in 0.5.28
         # — the fixture integrity suite and the CI performance gate are
-        # the standing gates. Nokogiri serves the fallback engine and
-        # Opal.
-        if RUBY_ENGINE == "opal" || Canon::XmlBackend.moxml?
+        # the standing gates. Nokogiri serves the fallback engine.
+        if Canon::XmlBackend.moxml?
           moxml_format(xml_string)
         else
           nokogiri_format(xml_string)

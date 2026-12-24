@@ -3,9 +3,9 @@
 require "spec_helper"
 
 RSpec.describe Canon::XmlBackend do
-  # The default engine is :nokogiri on CRuby (conformance — see
-  # spec/canon/xml/engine_parity_spec.rb) and :moxml under Opal.
-  # CANON_XML_BACKEND forces either engine.
+  # The default engine follows moxml's resolved adapter (see
+  # spec/canon/xml/engine_parity_spec.rb). CANON_XML_BACKEND forces
+  # either engine.
   let(:forced) { ENV.fetch("CANON_XML_BACKEND", nil) }
 
   after { described_class.reset! }
@@ -19,7 +19,6 @@ RSpec.describe Canon::XmlBackend do
 
     it "follows moxml's resolved adapter (leptris when installed)" do
       skip "backend is forced" if forced
-      skip "requires CRuby + Nokogiri" if RUBY_ENGINE == "opal"
 
       expected = Canon::XmlParsing.moxml_adapter_name == :nokogiri ? :nokogiri : :moxml
       expect(described_class.active).to eq(expected)

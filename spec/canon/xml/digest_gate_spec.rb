@@ -34,7 +34,7 @@ RSpec.describe "XML digest-gate fast path" do
   end
 
   it "does not false-positive when digests are unavailable" do
-    # Adapter-level nil digest (Opal / non-leptris) must never make two
+    # Adapter-level nil digest (non-leptris) must never make two
     # different documents look equal via [nil, skeleton] == [nil, skeleton].
     a = %(<root><a>1</a></root>)
     b = %(<root><a>2</a></root>)

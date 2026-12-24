@@ -35,8 +35,7 @@ module Canon
         end
 
         # Nokogiri nodes arrive from user input regardless of the active
-        # XML engine, so detection is by node type (Opal never sees them —
-        # Nokogiri is not loaded there).
+        # XML engine, so detection is by node type.
         def detect_nokogiri(obj)
           return :html if defined?(Nokogiri) && obj.is_a?(Nokogiri::HTML::DocumentFragment)
           return :html if defined?(Nokogiri) && obj.is_a?(Nokogiri::HTML5::DocumentFragment)

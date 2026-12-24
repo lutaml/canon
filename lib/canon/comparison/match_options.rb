@@ -99,9 +99,8 @@ module Canon
         # Fast form of `normalize_text(text).empty?`, called per text
         # node by node_excluded?. Pure-ASCII whitespace (the common
         # case — pretty-print indentation) matches a plain class with
-        # no intermediate strings and no \p{} property (Opal's JS
-        # regexes do not honor \p{Space}); a pure-ASCII miss is
-        # conclusively non-whitespace; only non-ASCII text falls back
+        # no intermediate strings and no \p{} property; a pure-ASCII miss
+        # is conclusively non-whitespace; only non-ASCII text falls back
         # to normalize_text's exact Unicode semantics. NUL is included
         # because String#strip strips nulls too.
         ASCII_WHITESPACE_ONLY = /\A[ \t\r\n\v\f\x00]*\z/
@@ -115,9 +114,7 @@ module Canon
           # non-whitespace character, which survives both the collapse
           # and the strip — conclusively not whitespace-only, with no
           # intermediate strings. Only non-ASCII text (NBSP, U+3000,
-          # ...) needs normalize_text's exact Unicode semantics — and
-          # no \p{} classes appear in the fast paths, which Opal's JS
-          # regexes would not honor anyway.
+          # ...) needs normalize_text's exact Unicode semantics.
           return false if text.match?(ASCII_ONLY)
 
           normalize_text(text).empty?

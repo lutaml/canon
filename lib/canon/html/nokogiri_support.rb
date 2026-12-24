@@ -6,9 +6,8 @@ module Canon
     #
     # HTML parsing is Nokogiri's job on every CRuby runtime regardless of
     # the XML engine (XmlBackend): moxml has no HTML adapter and leptris no
-    # HTML parser. Under Opal Nokogiri is unavailable and these helpers
-    # degrade the same way the moxml backend always did (false / nil /
-    # raise), which keeps HTML comparison unsupported there.
+    # HTML parser. When nokogiri is not installed these helpers degrade
+    # (false / nil / raise), which keeps HTML comparison unsupported there.
     module NokogiriSupport
       class << self
         # Whether the node is a document fragment (any variant).

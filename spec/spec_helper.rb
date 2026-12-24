@@ -4,17 +4,15 @@
 # ahead of `require "canon"` so Canon::NokogiriLoader and every
 # `defined?(Nokogiri)` guard see genuine absence.
 require "support/nokogiri_less" if
-  ENV["CANON_SIMULATE_NO_NOKOGIRI"] == "1" && RUBY_ENGINE != "opal"
+  ENV["CANON_SIMULATE_NO_NOKOGIRI"] == "1"
 
 require "canon"
 
 # Ensure file reads use UTF-8 regardless of system locale (LC_ALL/LANG).
 # Fixture files contain non-ASCII characters (e.g. em-dashes) and will raise
 # ArgumentError / Encoding::CompatibilityError on US-ASCII systems without this.
-if RUBY_ENGINE != "opal"
-  Encoding.default_external = Encoding::UTF_8
-  Encoding.default_internal = Encoding::UTF_8
-end
+Encoding.default_external = Encoding::UTF_8
+Encoding.default_internal = Encoding::UTF_8
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure
@@ -81,17 +79,5 @@ RSpec.configure do |config|
     ) do |metadata|
       metadata[:requires_nokogiri] = true
     end
-  end
-
-  # Under Opal, exclude specs requiring native-only features
-  if RUBY_ENGINE == "opal"
-    config.filter_run_excluding(
-      :html,
-      :cli,
-      :terminal,
-      :native_fs,
-      :nokogiri_only,
-      :native_adapter,
-    )
   end
 end

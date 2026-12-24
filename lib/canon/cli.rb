@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "thor" unless RUBY_ENGINE == "opal"
+require "thor"
 
 module Canon
   # Command-line interface for Canon

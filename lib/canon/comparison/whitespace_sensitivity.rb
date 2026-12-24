@@ -263,9 +263,9 @@ module Canon
 
         # Per-match_opts classification map (slot 3 of the resolved
         # entry). Weak element keys: entries vanish with their trees,
-        # so finished comparisons retain nothing. Opal has no
-        # ObjectSpace::WeakMap — there the map holds strong references
-        # and dies with the bounded resolved-sets cache clear.
+        # so finished comparisons retain nothing. Without
+        # ObjectSpace::WeakMap the map holds strong references and dies
+        # with the bounded resolved-sets cache clear.
         def classification_map(match_opts)
           entry = resolved_sets_entry(match_opts)
           entry[3] ||= if defined?(ObjectSpace::WeakMap)

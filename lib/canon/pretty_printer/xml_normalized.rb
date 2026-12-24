@@ -152,7 +152,8 @@ module Canon
       #   whitespace visualized at line boundaries
       def format(xml_string)
         # Output parity: see PrettyPrinter::Xml — the Nokogiri pipeline
-        # produces canon's byte-stable output; moxml is the Opal fallback.
+        # produces canon's byte-stable output; moxml is the nokogiri-less
+        # fallback.
         doc = if defined?(Nokogiri)
                 @html_mode ? Nokogiri::HTML5(xml_string) : Nokogiri::XML(xml_string)
               else

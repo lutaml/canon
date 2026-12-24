@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "paint" unless RUBY_ENGINE == "opal"
-require "yaml" unless RUBY_ENGINE == "opal"
+require "paint"
+require "yaml"
 
 module Canon
   # Formatter for displaying semantic differences with color support
@@ -138,17 +138,10 @@ module Canon
     end
 
     # Default character visualization map (loaded from YAML)
-    if RUBY_ENGINE == "opal"
-      DEFAULT_VISUALIZATION_MAP = {}.freeze
-      CHARACTER_CATEGORY_MAP = {}.freeze
-      CHARACTER_CATEGORY_NAMES = {}.freeze
-      CHARACTER_METADATA = {}.freeze
-    else
-      DEFAULT_VISUALIZATION_MAP = character_map_data[:visualization_map].freeze
-      CHARACTER_CATEGORY_MAP = character_map_data[:category_map].freeze
-      CHARACTER_CATEGORY_NAMES = character_map_data[:category_names].freeze
-      CHARACTER_METADATA = character_map_data[:character_metadata].freeze
-    end
+    DEFAULT_VISUALIZATION_MAP = character_map_data[:visualization_map].freeze
+    CHARACTER_CATEGORY_MAP = character_map_data[:category_map].freeze
+    CHARACTER_CATEGORY_NAMES = character_map_data[:category_names].freeze
+    CHARACTER_METADATA = character_map_data[:character_metadata].freeze
 
     # Map difference codes to human-readable descriptions
     DIFF_DESCRIPTIONS = {
