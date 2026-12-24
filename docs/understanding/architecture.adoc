@@ -1151,6 +1151,64 @@ This refactoring improves:
 - **Extensibility** - New dimensions/formatters can be added easily
 - **Code organization** - Related functionality is grouped together
 
+== Ractors and threads
+
+Canon's state follows a two-tier taxonomy:
+
+* **Global read-only content is shared** by every thread and Ractor —
+  frozen constants, the node classes, and the XML construction kernel
+  (`Canon::Xml::TreeBuilder::DEFAULT` is frozen and holds no state).
+* **Mutable state is Context, never global** — the Moxml engine context,
+  the resolved XML backend, and the construction caches (interned strings,
+  namespace-node arrays) live in `Canon::Xml::Context.local`, one instance
+  per Ractor, built on first use. Nothing mutable is published through a
+  class variable or a constant.
+
+=== Worker XML runs on the moxml/leptris lane
+
+`Canon::Xml::C14n.canonicalize`, `Canon::Xml::ExclusiveC14n.canonicalize`,
+`Canon::XmlParsing.parse`, `Canon.digest` and both tree feeds
+(`Canon::Xml::DataModel`, `Canon::Xml::SaxBuilder`) can run inside a worker
+`Ractor`. Each worker builds its own XML Context, so it needs nothing the
+main Ractor memoized, and it canonicalizes and digests byte-identically to
+the main Ractor:
+
+[source,ruby]
+----
+result = Ractor.new(xml) { |doc| Canon.digest(doc) }.value
+# == Canon.digest(xml)
+----
+
+Threads inside one Ractor share that Ractor's Context. The caches are
+plain Hashes written under the GVL, so a concurrent intern of the same
+string costs at most one duplicated frozen copy — never a corrupt cache.
+
+=== Nokogiri is main-Ractor-only
+
+Nokogiri's C extension is not Ractor-safe (libxml2 global state), so the
+`CANON_XML_BACKEND=nokogiri` engine and the residual Nokogiri-based HTML
+lanes are main-Ractor-only by construction. A worker that selects such an
+engine raises `Canon::RactorUnsafeEngineError` — naming the worker-safe
+alternative — instead of dying inside the extension with
+`Ractor::UnsafeError`:
+
+[source,ruby]
+----
+# with CANON_XML_BACKEND=nokogiri set:
+Ractor.new(xml) { |doc| Canon::Xml::C14n.canonicalize(doc) }.value
+# => Canon::RactorUnsafeEngineError: CANON_XML_BACKEND=nokogiri cannot run
+#    outside the main Ractor: Nokogiri is Ractor-unsafe by construction.
+#    Worker Ractors run XML on the moxml/leptris lane ...
+----
+
+Leave `CANON_XML_BACKEND` unset (or `=moxml`) for Ractor-compiled
+processes: the default engine is moxml with the leptris adapter whenever
+leptris is installed.
+
+The conformance suite lives in `spec/canon/ractor/`: cold and warm worker
+canonicalization, three-worker runs, main-vs-worker digest parity, and the
+Nokogiri guard.
+
 == See also
 
 * link:../comparison-pipeline/[Comparison Pipeline] - Complete 4-layer walkthrough

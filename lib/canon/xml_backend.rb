@@ -26,9 +26,29 @@ module Canon
   module XmlBackend
     VALID_BACKENDS = %i[nokogiri moxml].freeze
 
+    # The label both Ractor guards name the raw Nokogiri engine by (see
+    # NokogiriLoader.main_ractor_only!).
+    NOKOGIRI_ENGINE = "CANON_XML_BACKEND=nokogiri"
+    private_constant :NOKOGIRI_ENGINE
+
     class << self
+      # The active backend, resolved once per Ractor.
+      #
+      # The memo lives in the XML Context (Canon::Xml::Context), never in
+      # a module ivar: Ruby forbids a worker Ractor from writing one, so
+      # the first XML call in a worker raised Ractor::IsolationError
+      # (canon#362). The resolved value is a Symbol — immutable data —
+      # and every Ractor resolves it the same way (ENV is process-wide),
+      # so engine selection stays Ractor-invariant.
       def active
-        @active ||= forced || detect
+        Canon::Xml::Context.local.xml_backend do
+          backend = forced || detect
+          # moxml may resolve the nokogiri ADAPTER (leptris absent) with
+          # no CANON_XML_BACKEND set: that engine is Ractor-unsafe exactly
+          # as the forced one is (canon#369).
+          NokogiriLoader.main_ractor_only!(NOKOGIRI_ENGINE) if backend == :nokogiri
+          backend
+        end
       end
 
       def nokogiri?
@@ -39,8 +59,10 @@ module Canon
         active == :moxml
       end
 
+      # Clears this Ractor's memo so the backend is resolved again (specs
+      # and ENV changes).
       def reset!
-        @active = nil
+        Canon::Xml::Context.local.xml_backend = nil
       end
 
       private
@@ -60,8 +82,7 @@ module Canon
         # The raw :nokogiri engine executes raw Nokogiri::XML calls —
         # with nokogiri optional, fail here (at selection) with the
         # actionable message rather than NameError at first parse.
-        Canon::NokogiriLoader.require!("CANON_XML_BACKEND=nokogiri") if
-          backend == :nokogiri
+        Canon::NokogiriLoader.require!(NOKOGIRI_ENGINE) if backend == :nokogiri
 
         backend
       end

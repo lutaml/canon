@@ -722,6 +722,33 @@ delegation to mode-specific formatters (by-line, by-object).
 
 See link:docs/MATCH_ARCHITECTURE[Match architecture] for details.
 
+=== Concurrency: threads and Ractors
+
+Canon splits its state into two tiers:
+
+* **Global read-only content is shared** by every thread and Ractor: frozen
+  constants, the node classes, and the XML construction kernel
+  (`Canon::Xml::TreeBuilder::DEFAULT`, which is frozen and stateless).
+* **Mutable state is per-Ractor Context**: the Moxml engine context, the
+  resolved XML backend, and the construction caches live in
+  `Canon::Xml::Context.local` — created on first use by each Ractor, never
+  published as a class variable or constant.
+
+Worker XML (`Canon::Xml::C14n.canonicalize`, `Canon::Xml::ExclusiveC14n`,
+`Canon::XmlParsing.parse`, `Canon.digest`, both tree feeds) therefore runs
+on the **moxml/leptris lane**, which is Ractor-safe: workers canonicalize
+and digest byte-identically to the main Ractor.
+
+The Nokogiri engine (`CANON_XML_BACKEND=nokogiri`) and the residual
+Nokogiri-based HTML lanes are Ractor-unsafe by construction — Nokogiri's C
+extension keeps libxml2 global state — and are **main-Ractor-only**. A
+worker that reaches them raises `Canon::RactorUnsafeEngineError` (naming
+the worker-safe lane) instead of `Ractor::UnsafeError` from inside the
+extension.
+
+See link:docs/understanding/architecture/#ractors-and-threads[Ractor and
+thread safety] for the state taxonomy.
+
 === CompareProfile architecture
 
 Canon uses the **CompareProfile** class to encapsulate policy decisions about how differences in various dimensions should be handled during comparison. This provides clean separation of concerns between policy decisions, comparison logic, and difference classification.

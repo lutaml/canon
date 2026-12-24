@@ -20,10 +20,13 @@ module Canon
   # untouched because it goes through this module.
   module XmlParsing
     class << self
+      # The Moxml engine context of the CURRENT Ractor — never a shared
+      # memo: a Moxml context is unshareable, and Ruby forbids a worker
+      # Ractor from writing a module ivar, so `@moxml_context ||=` made
+      # every XML lane unusable off the main Ractor (canon#362). The
+      # per-Ractor Context owns it (Canon::Xml::Context.local).
       def moxml_context
-        # Defer to moxml's preferred adapter (leptris when installed and
-        # capable, nokogiri otherwise).
-        @moxml_context ||= Moxml.new
+        Canon::Xml::Context.local.moxml_context
       end
 
       # The adapter moxml resolved on this runtime. This is the single
@@ -288,22 +291,24 @@ module Canon
 
       # --- Nokogiri engine ---
 
-      def nokogiri_type_map
-        @nokogiri_type_map ||= {
-          Nokogiri::XML::Node::ELEMENT_NODE => :element,
-          Nokogiri::XML::Node::TEXT_NODE => :text,
-          Nokogiri::XML::Node::CDATA_SECTION_NODE => :cdata,
-          Nokogiri::XML::Node::COMMENT_NODE => :comment,
-          Nokogiri::XML::Node::PI_NODE => :processing_instruction,
-          Nokogiri::XML::Node::DOCUMENT_NODE => :document,
-          Nokogiri::XML::Node::DOCUMENT_FRAG_NODE => :document_fragment,
-          Nokogiri::XML::Node::DTD_NODE => :dtd,
-          Nokogiri::XML::Node::ATTRIBUTE_NODE => :attribute,
-        }.freeze
-      end
-
+      # Integer node type → canon's node-type Symbol. A case expression
+      # rather than a memoized Hash: the map needs the Nokogiri constants
+      # (absent until NokogiriLoader loads the gem), and a module-ivar
+      # memo is unwritable from a worker Ractor (canon#362) — a lookup
+      # table built per process buys nothing over branching on an
+      # Integer, which allocates nothing at all.
       def nokogiri_node_type(node)
-        nokogiri_type_map[node.node_type]
+        case node.node_type
+        when Nokogiri::XML::Node::ELEMENT_NODE then :element
+        when Nokogiri::XML::Node::TEXT_NODE then :text
+        when Nokogiri::XML::Node::CDATA_SECTION_NODE then :cdata
+        when Nokogiri::XML::Node::COMMENT_NODE then :comment
+        when Nokogiri::XML::Node::PI_NODE then :processing_instruction
+        when Nokogiri::XML::Node::DOCUMENT_NODE then :document
+        when Nokogiri::XML::Node::DOCUMENT_FRAG_NODE then :document_fragment
+        when Nokogiri::XML::Node::DTD_NODE then :dtd
+        when Nokogiri::XML::Node::ATTRIBUTE_NODE then :attribute
+        end
       end
 
       def nokogiri_parse(xml_string, options)
