@@ -120,9 +120,15 @@ module Canon
       # [root digest, doc-level skeleton] or nil when unparseable.
       # With `clean:` a document carrying recover errors also answers
       # nil — only certify uses that; the boolean lane keeps the
-      # historical verdict for recovered-equal pairs.
+      # historical verdict for recovered-equal pairs. The clean parse
+      # is strict: since leptris 1.10 the lenient recover mode answers
+      # malformed input (trailing content after the root close) with
+      # a best-effort tree and records no parse error, where the strict
+      # parse still raises (lutaml/canon#372); recover-class records
+      # (a redefined attribute) survive the strict parse and keep the
+      # diagnostics check below.
       def fingerprint(context, xml, clean: false)
-        doc = context.parse(xml, readonly: true, strict: false)
+        doc = context.parse(xml, readonly: true, strict: clean)
         root = doc.root
         return nil unless root
 
