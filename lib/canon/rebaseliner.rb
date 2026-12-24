@@ -27,12 +27,15 @@ module Canon
     # @return [Boolean] true when the env var is set to a truthy value.
     #   Memoised per Ractor: the main Ractor's memo is the module ivar, a
     #   worker's is its own (Ruby forbids a non-main Ractor from setting a
-    #   module ivar).
+    #   module ivar, and Ruby 3.3 answers `defined?(@enabled)` truthily
+    #   for a module it did not create).
     def self.enabled?
-      return @enabled if defined?(@enabled)
-      return Canon::RactorSupport.local[ENABLED_KEY] ||= enabled_from_env? unless Canon::RactorSupport.main_ractor?
+      unless Canon::RactorSupport.main_ractor?
+        return Canon::RactorSupport.local[ENABLED_KEY] ||= enabled_from_env?
+      end
 
-      @enabled = enabled_from_env?
+      @enabled = enabled_from_env? unless defined?(@enabled)
+      @enabled
     end
 
     # Reset memoisation; used by tests. Resets the current Ractor's state.

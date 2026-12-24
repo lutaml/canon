@@ -3,31 +3,10 @@
 require "canon/version"
 require "canon/errors"
 require "canon/ractor_support"
-# Nokogiri is optional: loaded lazily by Canon::NokogiriLoader only for
-# HTML support and the raw CANON_XML_BACKEND=nokogiri engine. XML runs on
-# moxml's resolved adapter (leptris), which ships native gems for every
-# platform nokogiri does not.
-require "canon/nokogiri_loader"
-require "canon/xml_backend"
-require "canon/xml_parsing"
-require "canon/yaml_backend"
-require "canon/yaml_parsing"
-require "canon/json_parsing"
-require "canon/config"
-require "canon/data_model"
-require "canon/xml"
-require "canon/html"
-require "canon/formatters"
-require "canon/comparison"
-require "canon/diff"
-require "canon/tree_diff"
-require "canon/validators"
-require "canon/pretty_printer"
-require "canon/options"
-require "canon/commands"
 
-require "canon/rspec_matchers" if defined?(RSpec.configure)
-
+# The autoloads are declared before the requires below because
+# Canon::Config resolves Canon::ColorDetector while it loads, and a
+# non-main Ractor cannot autoload on Ruby 3.3.
 module Canon
   autoload :Cache, "canon/cache"
   autoload :Cli, "canon/cli"
@@ -98,3 +77,28 @@ module Canon
     Canon::Digest.digest(content, format, algorithm: algorithm)
   end
 end
+
+# Nokogiri is optional: loaded lazily by Canon::NokogiriLoader only for
+# HTML support and the raw CANON_XML_BACKEND=nokogiri engine. XML runs on
+# moxml's resolved adapter (leptris), which ships native gems for every
+# platform nokogiri does not.
+require "canon/nokogiri_loader"
+require "canon/xml_backend"
+require "canon/xml_parsing"
+require "canon/yaml_backend"
+require "canon/yaml_parsing"
+require "canon/json_parsing"
+require "canon/config"
+require "canon/data_model"
+require "canon/xml"
+require "canon/html"
+require "canon/formatters"
+require "canon/comparison"
+require "canon/diff"
+require "canon/tree_diff"
+require "canon/validators"
+require "canon/pretty_printer"
+require "canon/options"
+require "canon/commands"
+
+require "canon/rspec_matchers" if defined?(RSpec.configure)
