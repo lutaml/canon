@@ -8,7 +8,12 @@ module Canon
     # Handles comparison of YAML objects with various options
     class YamlComparator
       # Default comparison options for YAML
-      DEFAULT_OPTS = {
+      #
+      # GLOBAL READ-ONLY content: published deep-frozen on the main Ractor
+      # so worker Ractors read the same table — a shallow-frozen Hash is
+      # unshareable, and matching raised Ractor::IsolationError on it
+      # (canon#366).
+      DEFAULT_OPTS = Canon::RactorSupport.shareable_value(
         # Output options
         verbose: false,
 
@@ -21,7 +26,7 @@ module Canon
 
         # Diff display options
         diff: nil,
-      }.freeze
+      )
 
       class << self
         # Parse YAML from string or return as-is

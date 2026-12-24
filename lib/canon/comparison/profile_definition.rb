@@ -28,7 +28,10 @@ module Canon
 
       # Behaviors valid for each dimension
       # Maps dimension name to array of valid behavior symbols
-      DIMENSION_BEHAVIORS = {
+      #
+      # GLOBAL READ-ONLY content: published deep-frozen on the main Ractor
+      # so worker Ractors read the same table (canon#366).
+      DIMENSION_BEHAVIORS = Canon::RactorSupport.shareable_value(
         text_content: %i[strict normalize ignore],
         structural_whitespace: %i[strict normalize ignore],
         attribute_presence: %i[strict ignore],
@@ -36,7 +39,7 @@ module Canon
         attribute_values: %i[strict strip compact normalize ignore],
         element_position: %i[strict ignore],
         comments: %i[strict ignore],
-      }.freeze
+      )
 
       attr_reader :name, :settings
 

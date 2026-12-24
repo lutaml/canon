@@ -12,7 +12,11 @@ module Canon
         # - HTML: pre, code, textarea, script, style by default
         # Use preserve_whitespace_elements option to add elements that preserve whitespace.
         #
-        FORMAT_DEFAULTS = {
+        # GLOBAL READ-ONLY content: published deep-frozen on the main Ractor
+        # so worker Ractors read the same table — a shallow-frozen Hash is
+        # unshareable, and matching raised Ractor::IsolationError on it
+        # (canon#366).
+        FORMAT_DEFAULTS = Canon::RactorSupport.shareable_value(
           html: {
             preprocessing: :rendered,
             text_content: :normalize,
@@ -37,10 +41,10 @@ module Canon
             whitespace_type: :strict,
             namespace_prefix: :significant,
           },
-        }.freeze
+        )
 
         # Predefined match profiles for XML/HTML
-        MATCH_PROFILES = {
+        MATCH_PROFILES = Canon::RactorSupport.shareable_value(
           strict: {
             preprocessing: :none,
             text_content: :strict,
@@ -116,7 +120,7 @@ module Canon
             whitespace_type: :strict,
             namespace_prefix: :ignore,
           },
-        }.freeze
+        )
 
         class << self
           # Get format-specific default options

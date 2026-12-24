@@ -6,7 +6,12 @@ module Canon
       # YAML-specific match options resolver
       class YamlResolver < BaseResolver
         # Format defaults for YAML
-        FORMAT_DEFAULTS = {
+        #
+        # GLOBAL READ-ONLY content: published deep-frozen on the main Ractor
+        # so worker Ractors read the same table — a shallow-frozen Hash is
+        # unshareable, and matching raised Ractor::IsolationError on it
+        # (canon#366).
+        FORMAT_DEFAULTS = Canon::RactorSupport.shareable_value(
           yaml: {
             preprocessing: :none,
             text_content: :strict,
@@ -14,10 +19,10 @@ module Canon
             key_order: :ignore,
             comments: :ignore,
           },
-        }.freeze
+        )
 
         # Predefined match profiles for YAML
-        MATCH_PROFILES = {
+        MATCH_PROFILES = Canon::RactorSupport.shareable_value(
           strict: {
             preprocessing: :none,
             text_content: :strict,
@@ -41,7 +46,7 @@ module Canon
             key_order: :ignore,
             comments: :ignore,
           },
-        }.freeze
+        )
 
         class << self
           # Get format-specific default options

@@ -10,12 +10,34 @@ module Canon
     class ProfileLoader
       PROFILES_DIR = File.expand_path("profiles", __dir__).freeze
 
+      # The Ractor-local bag slot a worker caches the profiles it loaded
+      # itself in (see Canon::RactorSupport.local).
+      LOCAL_CACHE_KEY = :profile_loader_cache
+      private_constant :LOCAL_CACHE_KEY
+
+      # The empty cache, before any profile is loaded.
+      EMPTY_CACHE = {}.freeze
+      private_constant :EMPTY_CACHE
+
       class << self
         # Load a profile by name (Symbol for built-in) or file path (String).
         # Returns a merged Hash with inheritance resolved.
+        #
+        # Profile content is GLOBAL READ-ONLY content: the main Ractor caches
+        # what it loaded and republishes the whole cache deep-frozen on every
+        # new entry (copy-on-write), so worker Ractors read it. A worker that
+        # arrives first loads the profile itself into its own bag — Ruby
+        # forbids a non-main Ractor from writing the module ivar, which the
+        # old `@cache ||= {}` did (canon#366).
         def load(name_or_path)
           key = cache_key(name_or_path)
-          cache[key] ||= resolve(name_or_path, [])
+          return load_in_worker(key, name_or_path) unless Canon::RactorSupport.main_ractor?
+
+          return cache[key] if cache.key?(key)
+
+          resolved = Canon::RactorSupport.shareable_value(resolve(name_or_path, []))
+          @cache = Canon::RactorSupport.shareable_value(cache.merge(key => resolved))
+          resolved
         end
 
         # List available built-in profile names.
@@ -27,8 +49,13 @@ module Canon
           end.sort
         end
 
+        # Drop the profiles cached by this Ractor.
         def reset_cache!
-          @cache = nil
+          if Canon::RactorSupport.main_ractor?
+            @cache = nil
+          else
+            Canon::RactorSupport.local.delete(LOCAL_CACHE_KEY)
+          end
         end
 
         # Deep merge two hashes. Arrays are replaced (not concatenated).
@@ -46,8 +73,25 @@ module Canon
 
         private
 
+        # The profiles this Ractor has loaded. The main Ractor's cache is a
+        # module ivar holding shareable content, so workers read it too;
+        # EMPTY_CACHE keeps the copy-on-write in +load+ allocation-free
+        # until the first profile lands.
         def cache
-          @cache ||= {}
+          @cache || EMPTY_CACHE
+        end
+
+        # A worker's load: its own bag first, then what the main Ractor
+        # already published, and only then the file — which it caches in its
+        # bag, never in the module ivar.
+        def load_in_worker(key, name_or_path)
+          local_cache = Canon::RactorSupport.local[LOCAL_CACHE_KEY] ||= {}
+          return local_cache[key] if local_cache.key?(key)
+          return cache[key] if cache.key?(key)
+
+          local_cache[key] = Canon::RactorSupport.shareable_value(
+            resolve(name_or_path, []),
+          )
         end
 
         def cache_key(name_or_path)

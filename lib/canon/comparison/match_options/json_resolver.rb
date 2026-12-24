@@ -6,17 +6,22 @@ module Canon
       # JSON-specific match options resolver
       class JsonResolver < BaseResolver
         # Format defaults for JSON
-        FORMAT_DEFAULTS = {
+        #
+        # GLOBAL READ-ONLY content: published deep-frozen on the main Ractor
+        # so worker Ractors read the same table — a shallow-frozen Hash is
+        # unshareable, and matching raised Ractor::IsolationError on it
+        # (canon#366).
+        FORMAT_DEFAULTS = Canon::RactorSupport.shareable_value(
           json: {
             preprocessing: :none,
             text_content: :strict,
             structural_whitespace: :ignore,
             key_order: :ignore,
           },
-        }.freeze
+        )
 
         # Predefined match profiles for JSON
-        MATCH_PROFILES = {
+        MATCH_PROFILES = Canon::RactorSupport.shareable_value(
           strict: {
             preprocessing: :none,
             text_content: :strict,
@@ -37,7 +42,7 @@ module Canon
             structural_whitespace: :ignore,
             key_order: :ignore,
           },
-        }.freeze
+        )
 
         class << self
           # Get format-specific default options

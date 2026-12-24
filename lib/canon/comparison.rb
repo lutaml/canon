@@ -323,12 +323,25 @@ module Canon
       #     comments :ignore
       #     preprocessing :rendered
       #   end
+      #
+      # A profile registered on the main Ractor is GLOBAL READ-ONLY content:
+      # the registry is republished deep-frozen on every registration
+      # (copy-on-write), so worker Ractors read it. A worker's own
+      # registrations are that worker's Context — Ruby forbids a non-main
+      # Ractor from writing the module ivar (canon#375).
       def define_profile(name, &block)
-        definition = ProfileDefinition.define(name, &block)
+        definition = Canon::RactorSupport.shareable_value(
+          ProfileDefinition.define(name, &block),
+        )
 
-        @custom_profiles ||= {}
-        @custom_profiles[name] = definition
+        unless Canon::RactorSupport.main_ractor?
+          local_profiles[name] = definition
+          return name
+        end
 
+        @custom_profiles = Canon::RactorSupport.shareable_value(
+          custom_profiles.merge(name => definition),
+        )
         name
       end
 
@@ -338,8 +351,8 @@ module Canon
       # @return [Hash] Profile settings
       def load_profile(name)
         # Check custom profiles first
-        if @custom_profiles&.key?(name)
-          return @custom_profiles[name].dup
+        if (profile = custom_profiles[name])
+          return profile.dup
         end
 
         # Fall back to presets - try Xml first (most common)
@@ -355,9 +368,7 @@ module Canon
       #
       # @return [Array<Symbol>] Available profile names
       def available_profiles
-        custom = @custom_profiles&.keys || []
-        presets = MatchOptions::Xml::MATCH_PROFILES.keys
-        (custom + presets).sort.uniq
+        (custom_profiles.keys + MatchOptions::Xml::MATCH_PROFILES.keys).sort.uniq
       end
 
       # --- Internal methods (public for testability) ---
@@ -843,6 +854,51 @@ module Canon
       def parse_html(content, format)
         HtmlParser.parse(content, format)
       end
+
+      private
+
+      # The custom profiles this Ractor resolves against: the main Ractor's
+      # published registry — a shareable module ivar, so every worker reads
+      # it — or, in a worker, that registry overlaid with the worker's own
+      # registrations.
+      def custom_profiles
+        return worker_profiles unless Canon::RactorSupport.main_ractor?
+
+        @custom_profiles || EMPTY_PROFILES
+      end
+
+      def worker_profiles
+        return @custom_profiles if local_profiles.empty? && @custom_profiles
+
+        (@custom_profiles || EMPTY_PROFILES).merge(local_profiles)
+      end
+
+      # A worker's own registration bag (see Canon::RactorSupport.local).
+      def local_profiles
+        Canon::RactorSupport.local[CUSTOM_PROFILES_KEY] ||= {}
+      end
     end
+
+    # The empty custom-profile registry, before any profile is registered.
+    EMPTY_PROFILES = {}.freeze
+    private_constant :EMPTY_PROFILES
+
+    # The Ractor-local bag slot a worker registers its own profiles in.
+    CUSTOM_PROFILES_KEY = :comparison_custom_profiles
+    private_constant :CUSTOM_PROFILES_KEY
+
+    # The profile API and every comparison lane read these autoloaded
+    # constants, and a non-main Ractor cannot autoload on Ruby 3.3 — so they
+    # resolve here, with Comparison, on the main Ractor that loads it.
+    PROFILE_HELPERS = [
+      ProfileDefinition,
+      MatchOptions,
+      MatchOptions::Xml,
+      MatchOptions::Json,
+      MatchOptions::Yaml,
+      Dimensions,
+      Dimensions::Registry,
+    ].freeze
+    private_constant :PROFILE_HELPERS
   end
 end
