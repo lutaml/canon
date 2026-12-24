@@ -42,10 +42,16 @@ module RactorWorkerSupport
 
   # Child-process preamble: loads canon and provides the Ractor read
   # helper, so examples only contain their own scenario.
+  #
+  # Ruby < 3.4 cannot autoload in a worker, so the classes these scripts
+  # use are resolved in the child's main Ractor first — the contract an
+  # application on 3.3 follows before spawning workers.
   def worker_preamble
     <<~RUBY
       require "timeout"
       require "canon"
+      Canon::Cache
+      Canon::Diff.constants.each { |name| Canon::Diff.const_get(name) }
 
       def worker_value(ractor)
         Timeout.timeout(120) do
