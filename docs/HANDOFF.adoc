@@ -9,7 +9,7 @@ up cold. Statuses as of 2026-11-25.
 
 == State of the world
 
-Shipped since the last board (2026-11-11): lutaml-model
+Shipped since the last board (2026-11-11): lutaml
 **0.8.174→0.8.181** (the map_all/element_order leptris adapter parity
 that fixed #1163/#1167/#1172's silent content loss — on 0.8.175 the
 leptris lane dropped map_all content outright — plus #1164's trailing
@@ -107,7 +107,7 @@ opening new slices — the old ~3-4x numbers predate the closed slices.
 |1.9.407 fixes the `leptris_plan_build` use-after-free: attribute
 rows' `ns_prefix` was the one caller-anchored string NOT deep-copied,
 so the built descriptor read freed FFI anchor memory at serialize
-time (the lutaml-model#1126 empty-output / garbage-prefix
+time (the lutaml#1126 empty-output / garbage-prefix
 signatures). There is no capability constant for a pure bugfix, so
 consumers gate on the version floor. 1.9.408 is the next release line
 (release PR #1973, merged 2026-11-05). Open on top: PR #1972
@@ -170,7 +170,7 @@ reader's REGISTRY LAW pinned in `test/unit/test_marshal_json.cpp`).
 If the CBOR face reopens, copy the registry law and its pin wholesale.
 |===
 
-== lutaml/lutaml-model and the dependent legs
+== lutaml/lutaml and the dependent legs
 
 [cols="1,1,2"]
 |===
@@ -268,7 +268,7 @@ that failed docbook's own rake lane (dead `custom_data` captures).
 
 |ukiryu dependent leg (macos)
 |Transient — resolved
-|`bundle add lutaml-model` exit 7: the runner's rubygems compact index
+|`bundle add lutaml` exit 7: the runner's rubygems compact index
 had not propagated yeptris 0.6.53.0 (released hours earlier; the
 version EXISTS with full platform coverage). Passed on the next
 dependent run.
@@ -283,7 +283,7 @@ filed as plurimath/plurimath#528). Fixed by the org-wide moxml-0.6
 update (below): plurimath 0.10.0 yanked, omml released with
 `moxml ~> 0.6.0`, so 0.11.12 resolves again. Full iev suite green
 (489/0) on canon 0.3.118 + moxml 0.6.1 + omml 0.2.8 +
-lutaml-model 0.8.156. iev#75 (the diag) is revert-on-sight.
+lutaml 0.8.156. iev#75 (the diag) is revert-on-sight.
 
 **Gotcha for any release: a YANKED VERSION NUMBER STAYS INVISIBLE to
 bundler's resolution index even after re-pushing the same number** —
@@ -295,7 +295,7 @@ yank (0.2.8).
 |Shipped
 |Every org gem now rides the moxml 0.6 line: canon 0.3.118
 (`~> 0.6.0`), omml 0.2.8, dcc 0.2.2, metanorma-standoc 3.5.5,
-relaton 3.0.4, expressir (admits), lutaml-model 0.8.156 (admits
+relaton 3.0.4, expressir (admits), lutaml 0.8.156 (admits
 `< 0.7`), mml (unpinned). lutaml-xsd: owner PRs #214/#215. iev's
 suite is the executable proof: 489/0 on the resolved modern stack.
 
@@ -359,9 +359,9 @@ its C `v<c_semver>` tag to EXIST first (platform legs vendor from it).
 main — keep it fed.
 
 |Dependent legs (rake-with-tools)
-|They run each downstream repo at its own main against lutaml-model's
+|They run each downstream repo at its own main against lutaml's
 branch — a red leg is usually the DOWNSTREAM repo's bug (ferrum boot,
-stale locks), not lutaml-model's. Diagnose in the downstream repo and
+stale locks), not lutaml's. Diagnose in the downstream repo and
 PR there.
 
 |Formatting

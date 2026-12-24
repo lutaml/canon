@@ -40,8 +40,8 @@ comparison, testing, digital signatures, and human-readable output."
   spec.add_dependency "leptris", "~> 1.10.1"
   # moxml 0.6.0 removed the legacy cross-language surface
   # (lutaml/moxml#516, phase 4); canon runs on the leptris adapter.
-  # Owner call: forward-pin the 0.6 series alongside lutaml-model
-  # (lutaml/lutaml-model#1062).
+  # Owner call: forward-pin the 0.6 series alongside lutaml
+  # (lutaml/lutaml#1062).
   spec.add_dependency "moxml", "~> 0.6.56"
   spec.add_dependency "paint"
   spec.add_dependency "rainbow"
