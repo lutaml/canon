@@ -20,21 +20,30 @@ module Canon
     autoload :CallSiteResolver, "canon/rebaseliner/call_site_resolver"
     ENV_VAR = "CANON_REGENERATE_EXPECTED"
 
+    ENABLED_KEY = :rebaseliner_enabled
+    LINE_SHIFTS_KEY = :rebaseliner_line_shifts
+    private_constant :ENABLED_KEY, :LINE_SHIFTS_KEY
+
     # @return [Boolean] true when the env var is set to a truthy value.
-    #   Memoised per process.
+    #   Memoised per Ractor: the main Ractor's memo is the module ivar, a
+    #   worker's is its own (Ruby forbids a non-main Ractor from setting a
+    #   module ivar).
     def self.enabled?
       return @enabled if defined?(@enabled)
+      return Canon::RactorSupport.local[ENABLED_KEY] ||= enabled_from_env? unless Canon::RactorSupport.main_ractor?
 
-      @enabled = case ENV.fetch(ENV_VAR, "").to_s.downcase
-                 when "1", "true", "yes", "on" then true
-                 else false
-                 end
+      @enabled = enabled_from_env?
     end
 
-    # Reset memoisation; used by tests.
+    # Reset memoisation; used by tests. Resets the current Ractor's state.
     def self.reset!
-      remove_instance_variable(:@enabled) if defined?(@enabled)
-      @line_shifts = nil
+      if Canon::RactorSupport.main_ractor?
+        remove_instance_variable(:@enabled) if defined?(@enabled)
+        @line_shifts = nil
+      else
+        Canon::RactorSupport.local.delete(ENABLED_KEY)
+        Canon::RactorSupport.local.delete(LINE_SHIFTS_KEY)
+      end
     end
 
     # Per-file cumulative line-shift tracking. After a rewrite, the file
@@ -43,9 +52,21 @@ module Canon
     # For each spec_path we accumulate (threshold_line, delta) tuples,
     # and use them to translate an original line number to its current
     # post-rewrite line.
+    # Per Ractor: the main Ractor's table is the module ivar, a worker's
+    # is its own bag — the table is written while specs run.
     def self.line_shifts
-      @line_shifts ||= Hash.new { |h, k| h[k] = [] }
+      return @line_shifts ||= Hash.new { |h, k| h[k] = [] } if Canon::RactorSupport.main_ractor?
+
+      Canon::RactorSupport.local[LINE_SHIFTS_KEY] ||= Hash.new { |h, k| h[k] = [] }
     end
+
+    def self.enabled_from_env?
+      case ENV.fetch(ENV_VAR, "").to_s.downcase
+      when "1", "true", "yes", "on" then true
+      else false
+      end
+    end
+    private_class_method :enabled_from_env?
 
     # Translate an original caller line to the current line in the file,
     # given accumulated shifts.

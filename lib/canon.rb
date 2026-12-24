@@ -2,6 +2,7 @@
 
 require "canon/version"
 require "canon/errors"
+require "canon/ractor_support"
 # Nokogiri is optional: loaded lazily by Canon::NokogiriLoader only for
 # HTML support and the raw CANON_XML_BACKEND=nokogiri engine. XML runs on
 # moxml's resolved adapter (leptris), which ships native gems for every

@@ -81,14 +81,25 @@ module Canon
         end
       end
 
+      NATIVE_PROBE_KEY = :c14n_native_available
+      private_constant :NATIVE_PROBE_KEY
+
+      # Probed once per Ractor: the main Ractor keeps the answer in the
+      # module ivar, a worker in its own bag.
       def self.native_c14n_available?
         return @native_c14n_available unless @native_c14n_available.nil?
 
-        @native_c14n_available = defined?(::Leptris::XML::FFI::C14N_1_1) &&
+        available = defined?(::Leptris::XML::FFI::C14N_1_1) &&
           ::Leptris::XML::FFI.constants.include?(:C14N_MODE_CANONICAL)
+        return Canon::RactorSupport.local[NATIVE_PROBE_KEY] ||= available unless Canon::RactorSupport.main_ractor?
+
+        @native_c14n_available = available
       end
 
+      # Reset the current Ractor's probe; used by tests.
       def self.reset_native_probe!
+        return Canon::RactorSupport.local.delete(NATIVE_PROBE_KEY) unless Canon::RactorSupport.main_ractor?
+
         @native_c14n_available = nil
       end
 

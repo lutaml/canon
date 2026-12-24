@@ -132,9 +132,17 @@ module Canon
       }
     end
 
-    # Lazily load and cache character map data
+    # The character-map tables: global read-only content. Built on the
+    # main Ractor (the constants below do it at load) and published
+    # deep-frozen so every Ractor reads the same object; a worker that
+    # arrives before that builds its own copy in its local bag.
     def self.character_map_data
-      @character_map_data ||= load_character_map
+      return @character_map_data if defined?(@character_map_data)
+
+      data = Canon::RactorSupport.shareable_value(load_character_map)
+      return Canon::RactorSupport.local[:character_map_data] ||= data unless Canon::RactorSupport.main_ractor?
+
+      @character_map_data = data
     end
 
     # Default character visualization map (loaded from YAML)

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "set"
+require "yaml"
 
 module Canon
   module Comparison
@@ -370,26 +371,34 @@ present_side, absent_side)
       end
       private_class_method :non_ws_sibling_exists?
 
-      # Lazy-loaded character visualization map from YAML.
+      # The character visualization map: global read-only content, built
+      # on the main Ractor and published deep-frozen; a worker that arrives
+      # first builds its own copy in its local bag.
       def self.character_visualization_map
-        @character_visualization_map ||= begin
-          require "yaml"
-          lib_root = File.expand_path("../..", __dir__)
-          yaml_path = File.join(lib_root,
-                                "canon/diff_formatter/character_map.yml")
-          data = YAML.load_file(yaml_path)
+        return @character_visualization_map if defined?(@character_visualization_map)
 
-          data["characters"].each_with_object({}) do |char_data, map|
-            char = if char_data["unicode"]
-                     [char_data["unicode"].to_i(16)].pack("U")
-                   else
-                     char_data["character"]
-                   end
-            map[char] = char_data["visualization"]
-          end
+        map = Canon::RactorSupport.shareable_value(build_character_visualization_map)
+        return Canon::RactorSupport.local[:character_visualization_map] ||= map unless Canon::RactorSupport.main_ractor?
+
+        @character_visualization_map = map
+      end
+
+      def self.build_character_visualization_map
+        lib_root = File.expand_path("../..", __dir__)
+        yaml_path = File.join(lib_root, "canon/diff_formatter/character_map.yml")
+        data = YAML.load_file(yaml_path)
+
+        data["characters"].each_with_object({}) do |char_data, map|
+          char = if char_data["unicode"]
+                   [char_data["unicode"].to_i(16)].pack("U")
+                 else
+                   char_data["character"]
+                 end
+          map[char] = char_data["visualization"]
         end
       end
       private_class_method :character_visualization_map
+      private_class_method :build_character_visualization_map
     end
   end
 end

@@ -36,8 +36,13 @@ module Canon
       # Per-class attribute registry, lazily initialized on first
       # +config_key+ declaration.  Stored on the extending class so
       # each config class owns its own map without registry leakage.
+      # The declared config keys and their metadata: global read-only
+      # content. Each declaration republishes the table deep-frozen (the
+      # coerce/default procs are made shareable first), so a worker Ractor
+      # reads the same table; a mutable class-level Hash cannot be read
+      # from a non-main Ractor.
       def config_keys
-        @config_keys ||= {}
+        @config_keys ||= {}.freeze
       end
 
       # Declare a config-backed attribute.
@@ -63,14 +68,15 @@ module Canon
       def config_key(name, type: :pass_through, enum: nil, default: nil,
                      coerce: nil, getter_coerce: nil)
         sym = name.to_sym
-        config_keys[sym] = {
+        meta = {
           type: type,
           enum: enum,
           default: default,
-          default_proc: default.is_a?(Proc) ? default : nil,
-          coerce: coerce,
-          getter_coerce: getter_coerce,
-        }.freeze
+          default_proc: default.is_a?(Proc) ? shareable_callable(default) : nil,
+          coerce: shareable_callable(coerce),
+          getter_coerce: shareable_callable(getter_coerce),
+        }
+        @config_keys = shareable_table(config_keys.merge(sym => meta))
 
         define_getter(sym, getter_coerce)
         define_setter(sym, coerce)
@@ -126,33 +132,63 @@ module Canon
 
       private
 
-      # Define the reader method for +name+.
+      # Define the reader method for +name+. The method body is a
+      # shareable Proc (the config class is its self, the captured coerce
+      # proc is made shareable first), so the reader is callable from a
+      # worker Ractor; a Proc defined here is otherwise main-Ractor-only.
       def define_getter(name, getter_coerce)
-        if getter_coerce
-          define_method(name) do
-            instance_exec(@resolver.resolve(name), &getter_coerce)
-          end
-        else
-          define_method(name) do
-            @resolver.resolve(name)
-          end
-        end
+        shared_coerce = shareable_proc(getter_coerce)
+        body = if shared_coerce
+                 proc { instance_exec(@resolver.resolve(name), &shared_coerce) }
+               else
+                 proc { @resolver.resolve(name) }
+               end
+        define_method(name, &Canon::RactorSupport.shareable_value(body))
       end
 
-      # Define the writer method for +name+.
+      # Define the writer method for +name+ (shareable, see define_getter).
       def define_setter(name, coerce)
-        if coerce
-          define_method("#{name}=") do |value|
-            coerced = instance_exec(value, &coerce)
-            self.class.validate_config_value!(name, coerced)
-            @resolver.set_programmatic(name, coerced)
-          end
-        else
-          define_method("#{name}=") do |value|
-            self.class.validate_config_value!(name, value)
-            @resolver.set_programmatic(name, value)
-          end
-        end
+        shared_coerce = shareable_proc(coerce)
+        body = if shared_coerce
+                 proc do |value|
+                   coerced = instance_exec(value, &shared_coerce)
+                   self.class.validate_config_value!(name, coerced)
+                   @resolver.set_programmatic(name, coerced)
+                 end
+               else
+                 proc do |value|
+                   self.class.validate_config_value!(name, value)
+                   @resolver.set_programmatic(name, value)
+                 end
+               end
+        define_method("#{name}=", &Canon::RactorSupport.shareable_value(body))
+      end
+
+      def shareable_proc(coerce_proc)
+        return nil unless coerce_proc
+
+        Canon::RactorSupport.shareable_value(coerce_proc)
+      end
+
+      # The metadata table deep-frozen and shareable; a table holding a
+      # callable that cannot be made shareable (it closes over unshareable
+      # state) stays frozen only — readable on the main Ractor.
+      def shareable_table(table)
+        Canon::RactorSupport.shareable_value(table)
+      rescue Ractor::IsolationError
+        table.freeze
+      end
+
+      # A declared callable (default, coerce) in the form a worker Ractor
+      # can call; a callable whose self is not shareable stays as it is
+      # (main Ractor only).
+      def shareable_callable(value)
+        return value unless value.is_a?(Proc)
+        return value if !defined?(::Ractor) || ::Ractor.shareable?(value)
+
+        ::Ractor.make_shareable(value)
+      rescue Ractor::IsolationError
+        value
       end
     end
   end
