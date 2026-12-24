@@ -109,4 +109,15 @@ module Canon
       end
     end
   end
+
+  # Error raised when a Ractor-unsafe engine is used outside the main
+  # Ractor.
+  #
+  # Nokogiri's C extension is not Ractor-safe (libxml2 global state), so
+  # the CANON_XML_BACKEND=nokogiri engine and every Nokogiri-based lane
+  # (the residual HTML roles) are main-Ractor-only by construction: a
+  # worker Ractor reaching them dies inside the extension with
+  # Ractor::UnsafeError. Canon raises this instead, naming the engine and
+  # the worker-safe alternative (moxml + leptris).
+  class RactorUnsafeEngineError < Error; end
 end

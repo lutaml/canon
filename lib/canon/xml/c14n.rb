@@ -56,7 +56,14 @@ module Canon
         ensure
           doc.free
         end
-      rescue StandardError
+      rescue StandardError => e
+        # A Ractor error is a defect in canon's own state handling, not a
+        # property of the document: swallowing it here silently switched a
+        # worker onto the Ruby processor while the main Ractor kept the
+        # native lane, so one document produced different canonical bytes
+        # and digests per Ractor (canon#364). Let it surface.
+        raise if defined?(::Ractor) && e.is_a?(::Ractor::Error)
+
         # Malformed inputs are the Ruby path's domain (recovery parse
         # + parse_errors surfacing), not the native lane's.
         nil

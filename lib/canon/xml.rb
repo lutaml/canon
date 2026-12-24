@@ -19,6 +19,7 @@ module Canon
     autoload :C14n, "canon/xml/c14n"
     autoload :DigestGate, "canon/xml/digest_gate"
     autoload :CharacterEncoder, "canon/xml/character_encoder"
+    autoload :Context, "canon/xml/context"
     autoload :DataModel, "canon/xml/data_model"
     autoload :ElementMatcher, "canon/xml/element_matcher"
     autoload :ExclusiveC14n, "canon/xml/exclusive_c14n"

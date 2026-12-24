@@ -16,26 +16,27 @@ module Canon
     # repeats, libleptris deduplicates), so the builder resolves them
     # once — first occurrence wins.
     class TreeBuilder
-      # Stateless module: one shared instance serves every feed.
-      DEFAULT = new
+      # Stateless construction kernel: one frozen, shareable instance
+      # serves every feed in every Ractor. It holds NO state — the two
+      # caches it consults (interned strings, namespace-node arrays) live
+      # in the per-Ractor Context (Canon::Xml::Context.local), so there is
+      # no mutable constant object to be unshareable in a worker and no
+      # shared instance whose caches race across threads (canon#363).
+      DEFAULT = new.freeze
 
       NO_ATTRIBUTES = [].freeze
       XML_NAMESPACE_PREFIX = "xml"
       XML_NAMESPACE_URI = "http://www.w3.org/XML/1998/namespace"
 
-      # Repetitive short strings — element/attribute names, prefixes,
-      # namespace URIs — are interned so one frozen instance is shared
-      # across every tree canon builds: a thousand `<p>` elements hold
-      # one "p". Values (text content, attribute values) are unique and
-      # are never interned. Bounded; cleared when full.
-      INTERN_LIMIT = 8192
-
+      # Intern a repetitive short string (element/attribute names,
+      # prefixes, namespace URIs) so one frozen instance is shared across
+      # every tree this Ractor builds. Values — text content, attribute
+      # values — are unique and are never interned. The cache is this
+      # Ractor's (Canon::Xml::Context), not the instance's.
       def intern(string)
         return string if string.nil?
 
-        cache = (@string_intern_cache ||= {})
-        cache.clear if cache.size >= INTERN_LIMIT
-        cache.fetch(string) { cache[string] = string.freeze }
+        Context.local.intern(string)
       end
 
       # In-scope namespace bindings: the element's own declarations
@@ -62,20 +63,17 @@ module Canon
       # no declarations share their parent's array instead of
       # re-materializing one NamespaceNode per prefix per element.
       # NamespaceNode#parent is never read, so shared nodes carry the
-      # first creator as parent by convention. The cache is identity
-      # keyed and bounded — stale scopes of dead trees cost a few
-      # hundred bytes until the next clear.
+      # first creator as parent by convention. The memo is identity
+      # keyed and bounded (Canon::Xml::Context) — stale scopes of dead
+      # trees cost a few hundred bytes until the next clear.
       def attach_namespace_scope(element, scope)
-        cache = (@namespace_node_cache ||= {}.compare_by_identity)
-        cache.clear if cache.size >= 4096
-        nodes = cache[scope]
-        if nodes.nil?
-          nodes = scope.map do |prefix, uri|
-            Nodes::NamespaceNode.new(prefix: intern(prefix), uri: intern(uri))
-          end.freeze
-          cache[scope] = nodes
+        context = Context.local
+        element.namespace_nodes = context.namespace_nodes_for(scope) do
+          scope.map do |prefix, uri|
+            Nodes::NamespaceNode.new(prefix: context.intern(prefix),
+                                     uri: context.intern(uri))
+          end
         end
-        element.namespace_nodes = nodes
       end
 
       # Build an element. `attributes` is a FLAT stride-4 array —
@@ -86,10 +84,12 @@ module Canon
       # is a merged scope (or nil for no namespace nodes).
       def element(name:, prefix: nil, namespace_uri: nil,
                   attributes: NO_ATTRIBUTES, namespace_scope: nil)
+        # One Context lookup per element, not one per interned string.
+        context = Context.local
         element = Nodes::ElementNode.new(
-          name: intern(name),
-          namespace_uri: intern(namespace_uri),
-          prefix: intern(prefix),
+          name: context.intern(name),
+          namespace_uri: context.intern(namespace_uri),
+          prefix: context.intern(prefix),
         )
         attach_namespace_scope(element, namespace_scope) if namespace_scope
 
@@ -122,10 +122,10 @@ module Canon
 
           unless duplicate
             element.add_attribute(Nodes::AttributeNode.new(
-                                    name: intern(attr_name),
+                                    name: context.intern(attr_name),
                                     value: attributes[base + 1],
-                                    namespace_uri: intern(attr_namespace_uri),
-                                    prefix: intern(attributes[base + 3]),
+                                    namespace_uri: context.intern(attr_namespace_uri),
+                                    prefix: context.intern(attributes[base + 3]),
                                   ))
           end
           base += 4
