@@ -46,6 +46,8 @@ module Canon
         # quadratic on repeated element names).
         @opener_offsets1 = {}
         @opener_offsets2 = {}
+        # Opener regexes per element name — per-instance, see +opener_for+.
+        @openers = {}.compare_by_identity
       end
 
       def enrich
@@ -1455,11 +1457,14 @@ range_start, range_end)
       # @return [Integer] element index (0-based) of the element containing the position
       # Opener regexes memoized per element name — compiling
       # /<name[>\s]/ per call was an allocation per occurrence check.
-      OPENER_CACHE = {}.compare_by_identity
-      private_constant :OPENER_CACHE
-
+      #
+      # The memo belongs to the enricher instance (one diff) rather than
+      # to a shared constant: a constant Hash written at runtime is
+      # Ractor-hostile (lutaml/canon#368) and grows without bound, while
+      # one compile per element name per document is all the offset caches
+      # below already assume.
       def opener_for(element_name)
-        OPENER_CACHE[element_name] ||= /<#{element_name}[>\s]/
+        @openers[element_name] ||= /<#{element_name}[>\s]/
       end
 
       # Occurrence count with offsets AT the element's own opening
