@@ -34,7 +34,7 @@ module Canon
       # =====================================================================
       # LIGHT THEME - Light terminal backgrounds, professional use
       # =====================================================================
-      LIGHT = {
+      LIGHT = Canon::RactorSupport.shareable_value({
         name: "Light",
         description: "Light terminal backgrounds - professional, high contrast",
 
@@ -108,12 +108,12 @@ module Canon
         },
 
         display_mode: :separate,
-      }.freeze
+      }.freeze)
 
       # =====================================================================
       # DARK THEME - Dark terminal backgrounds, developer favorite
       # =====================================================================
-      DARK = {
+      DARK = Canon::RactorSupport.shareable_value({
         name: "Dark",
         description: "Dark terminal backgrounds - saturated colors, no backgrounds",
 
@@ -187,12 +187,12 @@ module Canon
         },
 
         display_mode: :separate,
-      }.freeze
+      }.freeze)
 
       # =====================================================================
       # RETRO THEME - Amber CRT, low blue light, accessibility
       # =====================================================================
-      RETRO = {
+      RETRO = Canon::RactorSupport.shareable_value({
         name: "Retro",
         description: "Amber CRT phosphor - monochromatic amber, low blue light, high accessibility",
 
@@ -273,12 +273,12 @@ module Canon
         },
 
         display_mode: :separate,
-      }.freeze
+      }.freeze)
 
       # =====================================================================
       # CLAUDE THEME - Claude Code diff style, high contrast HUD
       # =====================================================================
-      CLAUDE = {
+      CLAUDE = Canon::RactorSupport.shareable_value({
         name: "Claude",
         description: "Claude Code diff style - red/green backgrounds, maximum visual pop",
 
@@ -354,12 +354,12 @@ module Canon
         },
 
         display_mode: :separate,
-      }.freeze
+      }.freeze)
 
       # =====================================================================
       # CYBERPUNK THEME - Neon on black, high contrast, futuristic
       # =====================================================================
-      CYBERPUNK = {
+      CYBERPUNK = Canon::RactorSupport.shareable_value({
         name: "Cyberpunk",
         description: "Neon on black - high contrast, futuristic, electric",
 
@@ -439,16 +439,18 @@ module Canon
         },
 
         display_mode: :separate,
-      }.freeze
+      }.freeze)
 
-      # Registry of all themes
-      THEMES = {
+      # Registry of all themes. The tables are GLOBAL READ-ONLY content:
+      # deep-frozen and shareable at load so every Ractor reads them
+      # (lutaml/canon#361).
+      THEMES = Canon::RactorSupport.shareable_value({
         light: LIGHT,
         dark: DARK,
         retro: RETRO,
         claude: CLAUDE,
         cyberpunk: CYBERPUNK,
-      }.freeze
+      }.freeze)
 
       # =====================================================================
       # Theme Inheritance Helper
