@@ -12,8 +12,13 @@ module Canon
     autoload :TypeConverter, "canon/config/type_converter"
 
     class << self
+      # The configuration instance, per Ractor: the main Ractor's is the
+      # class ivar, a worker's is its own (a Config built on another Ractor
+      # cannot be read here).
       def instance
-        @instance ||= new
+        return @instance ||= new if Canon::RactorSupport.main_ractor?
+
+        Canon::RactorSupport.local[:config_instance] ||= new
       end
 
       def configure
@@ -22,7 +27,10 @@ module Canon
       end
 
       def reset!
-        @instance = new
+        return @instance = new if Canon::RactorSupport.main_ractor?
+
+        Canon::RactorSupport.local.delete(:config_instance)
+        instance
       end
 
       # Delegate to instance
