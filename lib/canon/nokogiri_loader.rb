@@ -19,11 +19,7 @@ module Canon
 
     class << self
       # Load nokogiri or raise a helpful Canon::Error naming the feature.
-      # No-op under Opal (matches the historical `unless RUBY_ENGINE`
-      # guards).
       def require!(feature)
-        return if RUBY_ENGINE == "opal"
-
         require "nokogiri"
       rescue LoadError
         raise Canon::Error, "#{feature} #{MSG}"
@@ -31,8 +27,6 @@ module Canon
 
       # True when nokogiri can be loaded (never raises).
       def available?
-        return false if RUBY_ENGINE == "opal"
-
         require "nokogiri"
         true
       rescue LoadError

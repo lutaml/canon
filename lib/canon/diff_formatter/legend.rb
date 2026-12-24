@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "unicode/name" unless RUBY_ENGINE == "opal"
+require "unicode/name"
 
 module Canon
   class DiffFormatter

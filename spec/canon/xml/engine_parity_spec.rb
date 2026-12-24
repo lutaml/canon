@@ -64,7 +64,6 @@ RSpec.describe "XML engine parity", :xml_engine_parity do
   end
 
   before do
-    skip "requires CRuby Nokogiri" if RUBY_ENGINE == "opal"
     skip "compares against a non-nokogiri adapter" if adapter_name == :nokogiri
   end
 

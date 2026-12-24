@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "paint" unless RUBY_ENGINE == "opal"
+require "paint"
 
 module Canon
   class DiffFormatter

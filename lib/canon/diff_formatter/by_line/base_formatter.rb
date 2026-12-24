@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "diff/lcs" unless RUBY_ENGINE == "opal"
-require "diff/lcs/hunk" unless RUBY_ENGINE == "opal"
+require "diff/lcs"
+require "diff/lcs/hunk"
 
 module Canon
   class DiffFormatter

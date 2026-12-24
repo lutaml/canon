@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "rainbow" unless RUBY_ENGINE == "opal"
+require "rainbow"
 
 module Canon
   class DiffFormatter

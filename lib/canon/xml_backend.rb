@@ -67,8 +67,6 @@ module Canon
       end
 
       def detect
-        return :moxml if RUBY_ENGINE == "opal"
-
         # Both engines now run leptris: SAX since leptris#625/#99
         # (CI-gated), DOM since moxml#143's zero-allocation
         # materialize_fields stream made the conversion competitive.

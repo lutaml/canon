@@ -12,8 +12,8 @@ module Canon
   #   callers may hand us nodes from either library (user input, format
   #   detection). Dispatch is by node type, never by backend.
   #
-  # `defined?(Nokogiri)` guards keep Nokogiri constants unresolved under
-  # Opal (no NameError at runtime).
+  # `defined?(Nokogiri)` guards keep Nokogiri constants unresolved when
+  # the nokogiri gem is not loaded (no NameError at runtime).
   #
   # OCP: adding a new engine means extending Canon::XmlBackend detection
   # plus the node-type union here; all comparator/formatter code stays
@@ -21,10 +21,9 @@ module Canon
   module XmlParsing
     class << self
       def moxml_context
-        # Opal needs the explicit rexml adapter: stock oga requires its
-        # C extension there. CRuby defers to moxml's preferred adapter
-        # (leptris when installed and capable, nokogiri otherwise).
-        @moxml_context ||= Moxml.new(RUBY_ENGINE == "opal" ? :rexml : nil)
+        # Defer to moxml's preferred adapter (leptris when installed and
+        # capable, nokogiri otherwise).
+        @moxml_context ||= Moxml.new
       end
 
       # The adapter moxml resolved on this runtime. This is the single
