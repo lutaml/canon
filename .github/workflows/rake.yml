@@ -15,5 +15,11 @@ on:
 jobs:
   rake:
     uses: metanorma/ci/.github/workflows/generic-rake.yml@main
+    with:
+      # No PAT is configured for the repository_dispatch cascade; without
+      # one the tests-passed job falls back to GITHUB_TOKEN and fails with
+      # "Resource not accessible by integration". Releases publish on the
+      # merged release PR, so the legacy cascade is not needed here.
+      cascade: false
     secrets:
       pat_token: ${{ secrets.MOXML_CI_PAT_TOKEN }}
