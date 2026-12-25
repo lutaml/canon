@@ -261,7 +261,7 @@ RSpec.describe "DiffFormatter mode: :pretty_diff" do
 
   # ── normalize_pretty_print_ignore_structural_newlines ─────────────────────────
   #
-  # These tests cover the isodoc scenario reported in lutaml/canon#86:
+  # These tests cover the isodoc scenario reported in moxml/canon#86:
   # compact Metanorma XML compared against a hand-formatted (indented) fixture
   # heredoc.  Without the flag, spurious `↵░░░` markers on the A-side cause
   # false diffs for lines that differ only in structural indentation whitespace.

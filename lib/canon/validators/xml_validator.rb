@@ -16,7 +16,7 @@ module Canon
       # worker that reached +nokogiri_validate!+ died inside the extension
       # with +Ractor::UnsafeError+ instead of parsing — which is what
       # kept +Canon.parse_xml+ unusable off the main Ractor once its
-      # Proc-generated definition was replaced (lutaml/canon#365).
+      # Proc-generated definition was replaced (moxml/canon#365).
       # +Canon::RactorUnsafeEngineError+ names the same law for the
       # CANON_XML_BACKEND=nokogiri engine; validation has no engine to
       # refuse, it simply parses through the worker-safe one. The Ractor

@@ -124,7 +124,7 @@ module Canon
       # is strict: since leptris 1.10 the lenient recover mode answers
       # malformed input (trailing content after the root close) with
       # a best-effort tree and records no parse error, where the strict
-      # parse still raises (lutaml/canon#372); recover-class records
+      # parse still raises (moxml/canon#372); recover-class records
       # (a redefined attribute) survive the strict parse and keep the
       # diagnostics check below.
       def fingerprint(context, xml, clean: false)

@@ -12,7 +12,7 @@ require "support/ractor_worker"
 # Ractor's store is the module ivar (shared by the threads running in it),
 # a worker's store is that worker's own. The +Mutex+ constant and the
 # module-ivar cache table it replaced were both unreadable from a non-main
-# Ractor (lutaml/canon#367).
+# Ractor (moxml/canon#367).
 RSpec.describe "Canon::Cache across Ractors" do
   include RactorWorkerSupport
 

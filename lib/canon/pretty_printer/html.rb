@@ -25,7 +25,7 @@ module Canon
     #    save flag; the +NO_DECLARATION+ flag suppresses the
     #    +<?xml ...?>+ prefix.
     #
-    # See lutaml/canon#133, lutaml/canon#135.
+    # See moxml/canon#133, moxml/canon#135.
     class Html
       WHITESPACE_PRESERVING_ELEMENTS = %w[pre textarea script style].freeze
 

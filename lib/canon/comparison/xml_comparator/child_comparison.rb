@@ -191,7 +191,7 @@ module Canon
           # structural orphans (or suppresses them when the length
           # difference is fully explained by noise nodes). The shared
           # walk then handles noise realignment and content comparison.
-          # See lutaml/canon#137 (whitespace) and #144 (comments).
+          # See moxml/canon#137 (whitespace) and #144 (comments).
           def use_positional_comparison(
             children1, children2, parent_node, comparator,
             opts, child_opts, diff_children, differences

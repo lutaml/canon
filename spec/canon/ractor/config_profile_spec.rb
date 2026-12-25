@@ -7,7 +7,7 @@ require "support/ractor_worker"
 # loaded and republishes the whole cache deep-frozen on every new entry, so
 # worker Ractors read the profiles it already resolved; a worker that arrives
 # first loads into its own bag — Ruby forbids a non-main Ractor from writing
-# the module ivar the old `@cache ||= {}` wrote (lutaml/canon#366).
+# the module ivar the old `@cache ||= {}` wrote (moxml/canon#366).
 RSpec.describe "Canon::Config profiles across Ractors" do
   include RactorWorkerSupport
 

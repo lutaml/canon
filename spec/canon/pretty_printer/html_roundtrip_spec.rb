@@ -4,7 +4,7 @@ require "spec_helper"
 require "nokogiri" if Canon::NokogiriLoader.available?
 require "canon/pretty_printer/html"
 
-# Regression test for https://github.com/lutaml/canon/issues/116
+# Regression test for https://github.com/moxml/canon/issues/116
 #
 # Pins the roundtrip property: under the :metanorma match profile, raw HTML
 # emitted by a Metanorma document processor must be html4-equivalent to its

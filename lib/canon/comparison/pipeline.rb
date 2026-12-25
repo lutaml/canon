@@ -13,7 +13,7 @@ module Canon
     #
     # These steps are pure pipeline mechanics — they have nothing to do with
     # the comparison algorithm itself.  Keeping them here ensures the two
-    # algorithm entrypoints cannot drift out of sync (see lutaml/canon
+    # algorithm entrypoints cannot drift out of sync (see moxml/canon
     # "Two Comparison Algorithms — Distinct by Design" in CLAUDE.md —
     # the algorithm cores stay separate; only shared infrastructure is
     # consolidated).

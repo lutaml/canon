@@ -233,7 +233,7 @@ module Canon
         # renders correctly.  An element orphan tagged :text_content
         # would otherwise route through PR #126's one-sided text
         # formatter and render as +text ""+ instead of as the actual
-        # element (see lutaml/canon#125 follow-up).
+        # element (see moxml/canon#125 follow-up).
         #
         # @param node [Object] The node to check
         # @return [Symbol] The dimension symbol

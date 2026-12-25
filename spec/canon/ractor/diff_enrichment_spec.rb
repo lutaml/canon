@@ -6,7 +6,7 @@ require "support/ractor_worker"
 # The opener memo DiffNodeEnricher used to keep in the +OPENER_CACHE+
 # constant was written while a diff ran, which made the constant
 # unshareable and the enrichment un-runnable from a non-main Ractor
-# (lutaml/canon#368). The memo now belongs to the enricher instance, so a
+# (moxml/canon#368). The memo now belongs to the enricher instance, so a
 # diff carries its own state and every Ractor can enrich.
 RSpec.describe "Canon::Diff::DiffNodeEnricher across Ractors" do
   include RactorWorkerSupport

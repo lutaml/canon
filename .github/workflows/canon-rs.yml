@@ -121,7 +121,7 @@ jobs:
         run: bundle exec ruby canon-rs/scripts/cross_runtime_identity.rb
 
   # crates.io Trusted Publishing: the crate's Trusted Publisher must name
-  # this repository (lutaml/canon) and this workflow file (canon-rs.yml),
+  # this repository (moxml/canon) and this workflow file (canon-rs.yml),
   # with no environment, at https://crates.io/crates/canon-rs/settings.
   # The step exchanges the job's OIDC token for a short-lived registry
   # token; no secret is stored in the repository. The version comes from

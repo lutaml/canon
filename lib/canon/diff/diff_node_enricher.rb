@@ -1460,7 +1460,7 @@ range_start, range_end)
       #
       # The memo belongs to the enricher instance (one diff) rather than
       # to a shared constant: a constant Hash written at runtime is
-      # Ractor-hostile (lutaml/canon#368) and grows without bound, while
+      # Ractor-hostile (moxml/canon#368) and grows without bound, while
       # one compile per element name per document is all the offset caches
       # below already assume.
       def opener_for(element_name)

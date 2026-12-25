@@ -926,7 +926,7 @@ RSpec.describe "DiffDetailFormatter helpers" do
     # Defensive: the one-sided text formatter must not render an element
     # node as +text ""+ if it somehow arrives misclassified as
     # :text_content.  Should delegate to the element-structure formatter.
-    # See lutaml/canon#125 follow-up.
+    # See moxml/canon#125 follow-up.
     describe "element node misclassified as :text_content" do
       it "delegates to element-structure rendering for Canon ElementNode" do
         node = Canon::Xml::Nodes::ElementNode.new(name: "br")
@@ -1137,7 +1137,7 @@ RSpec.describe "DiffDetailFormatter helpers" do
   describe "Issue #52 scenario: text content with NBSP difference" do
     it "preserves NBSP in text content for diff display" do
       # This test verifies the fix for:
-      # https://github.com/lutaml/canon/issues/52
+      # https://github.com/moxml/canon/issues/52
       #
       # When comparing text nodes that differ by NBSP (non-breaking space),
       # the diff should show the actual content, not empty strings.

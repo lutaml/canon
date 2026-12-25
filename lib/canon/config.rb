@@ -310,7 +310,7 @@ module Canon
     # +ConfigDSL+ module.  The DSL generates the matching getter/setter
     # pair and registers metadata (type, enum, default) so +EnvSchema+
     # and +TypeConverter+ can discover it without re-declaring it
-    # (lutaml/canon TODO.improve/07 — single source of truth).
+    # (moxml/canon TODO.improve/07 — single source of truth).
     class DiffConfig
       extend ConfigDSL
 

@@ -4,11 +4,11 @@
 # Site settings
 title: Canon Documentation
 description: Semantic comparison and formatting for serialization formats (XML, HTML, JSON, YAML)
-url: https://www.lutaml.org
+url: https://www.moxml.org
 baseurl: /canon
 
 # Repository
-repository: lutaml/canon
+repository: moxml/canon
 
 # Theme
 theme: just-the-docs
@@ -52,9 +52,9 @@ nav_fold: true
 # External links
 aux_links:
   "Source":
-    - "https://github.com/lutaml/canon"
+    - "https://github.com/moxml/canon"
   "Report Issues":
-    - "https://github.com/lutaml/canon/issues"
+    - "https://github.com/moxml/canon/issues"
 
 aux_links_new_tab: true
 
@@ -66,7 +66,7 @@ back_to_top_text: "Back to top"
 heading_anchors: true
 
 # Footer
-footer_content: 'Copyright &copy; 2025 Ribose. Distributed under the <a href="https://github.com/lutaml/canon/blob/main/LICENSE.txt">BSD 2-Clause License</a>.'
+footer_content: 'Copyright &copy; 2025 Ribose. Distributed under the <a href="https://github.com/moxml/canon/blob/main/LICENSE.txt">BSD 2-Clause License</a>.'
 
 # Footer last edit timestamp
 last_edit_timestamp: true

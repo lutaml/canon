@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
   spec.description   = "Canon provides canonicalization and pretty-printing for various serialization
 formats (XML, HTML, JSON, YAML), producing standardized forms suitable for
 comparison, testing, digital signatures, and human-readable output."
-  spec.homepage      = "https://github.com/lutaml/canon"
+  spec.homepage      = "https://github.com/moxml/canon"
   spec.license       = "BSD-2-Clause"
 
   gemspec = File.basename(__FILE__)

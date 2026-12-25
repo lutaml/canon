@@ -443,7 +443,7 @@ module Canon
 
       # Registry of all themes. The tables are GLOBAL READ-ONLY content:
       # deep-frozen and shareable at load so every Ractor reads them
-      # (lutaml/canon#361).
+      # (moxml/canon#361).
       THEMES = Canon::RactorSupport.shareable_value({
         light: LIGHT,
         dark: DARK,

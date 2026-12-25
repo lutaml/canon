@@ -61,7 +61,7 @@ module Canon
   # refuses to call a Proc-defined method outside the Ractor that defined
   # it, so generating the family from a block made the whole shorthand API
   # raise "defined with an un-shareable Proc in a different Ractor" inside
-  # a worker (lutaml/canon#365). The format list is small and closed, so
+  # a worker (moxml/canon#365). The format list is small and closed, so
   # the methods are spelled out; SUPPORTED_FORMATS names the list and
   # {get_formatter} resolves it.
   def self.parse_xml(content)

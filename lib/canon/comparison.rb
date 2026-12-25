@@ -161,7 +161,7 @@ module Canon
 
     # Human-readable labels for the integer comparison-result constants
     # above.  Used by the diff reason builders so user-facing reason text
-    # never leaks raw numeric codes (e.g. "7 vs 7" — see lutaml/canon#127).
+    # never leaks raw numeric codes (e.g. "7 vs 7" — see moxml/canon#127).
     # String diff codes (e.g. "position 3" emitted by ChildComparison)
     # pass through +code_label+ unchanged.
     CODE_LABELS = {
@@ -198,7 +198,7 @@ module Canon
     # Build a "diff1 [vs diff2]" reason fragment that never leaks raw
     # integer constants.  When both codes are equal, returns the single
     # label (e.g. "elements differ") rather than "elements differ vs
-    # elements differ".  See lutaml/canon#127.
+    # elements differ".  See moxml/canon#127.
     #
     # @param diff1 [Integer, String] First diff code
     # @param diff2 [Integer, String] Second diff code
