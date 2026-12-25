@@ -48,7 +48,10 @@ comparison, testing, digital signatures, and human-readable output."
   spec.add_dependency "table_tennis"
   spec.add_dependency "thor", "~> 1.4"
   spec.add_dependency "unicode-name"
-  spec.add_dependency "yeptris", "~> 0.6.114"
+  # yeptris 0.6.119.3 carries Yeptris::JSON.load's strict_duplicate_keys
+  # opt-in: the JCS refusal of duplicate keys must not follow the
+  # resolved json gem's major (#389).
+  spec.add_dependency "yeptris", ">= 0.6.119.3", "< 0.7"
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = spec.homepage

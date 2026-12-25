@@ -13,7 +13,8 @@ module Canon
     #
     # Input must be I-JSON (RFC 7493): valid UTF-8 without lone
     # surrogates, no duplicate object keys, numbers expressible as
-    # IEEE 754 doubles. Violations raise {Canon::Json::JCS::Error}.
+    # IEEE 754 doubles. Violations raise {Canon::Json::JCS::Error}
+    # (duplicate keys: the parse's `Yeptris::JSON::ParseError`).
     module JCS
       class Error < ::Canon::Error; end
 
@@ -23,7 +24,13 @@ module Canon
       #   already-parsed Ruby object graph
       # @return [String] the RFC 8785 canonical form
       def canonicalize(json)
-        doc = json.is_a?(String) ? Canon::JsonParsing.parse(json) : json
+        # I-JSON refuses duplicate names in its own right (#389): the
+        # refusal must not follow the resolved json gem's major.
+        doc = if json.is_a?(String)
+                Canon::JsonParsing.parse(json, strict_duplicate_keys: true)
+              else
+                json
+              end
         serialize(doc)
       end
 

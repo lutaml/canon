@@ -133,4 +133,30 @@ RSpec.describe Canon::Json::JCS do
       10.times { expect(canonicalize(input)).to eq(first) }
     end
   end
+
+  # I-JSON (RFC 7493 §2.2) forbids duplicate names; the refusal is
+  # canon's, not the resolved json gem's (#389): under json 2.x the
+  # engine's default contract is last-wins, and JCS must still refuse.
+  describe "duplicate object keys (I-JSON)" do
+    before do
+      stub_const("Yeptris::JSON::STRICT_DUPLICATE_KEYS", false)
+    end
+
+    it "refuses them whatever the resolved json gem does" do
+      expect { canonicalize('{"a":1,"a":2}') }
+        .to raise_error(Yeptris::JSON::ParseError, 'duplicate key "a" in JSON object')
+      expect { canonicalize('{"x":{"k":1,"k":2}}') }
+        .to raise_error(Yeptris::JSON::ParseError, 'duplicate key "k" in JSON object')
+    end
+
+    it "keeps the general JSON parse on the engine's own contract" do
+      expect(Canon::JsonParsing.parse('{"a":1,"a":2}')).to eq("a" => 2)
+      expect { Canon::JsonParsing.parse('{"a":1,"a":2}', strict_duplicate_keys: true) }
+        .to raise_error(Yeptris::JSON::ParseError, 'duplicate key "a" in JSON object')
+    end
+
+    it "canonicalizes distinct keys unchanged" do
+      expect(canonicalize('{"a":1,"b":2}')).to eq('{"a":1,"b":2}')
+    end
+  end
 end

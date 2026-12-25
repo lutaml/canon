@@ -12,10 +12,17 @@ module Canon
 
     # Parse a JSON document.
     #
+    # Duplicate object keys follow the resolved json gem's contract
+    # (json >= 3 rejects, 2.x is last-wins — yeptris's parity rule).
+    # Contracts that refuse duplicates in their own right (RFC 8785
+    # JCS) pass `strict_duplicate_keys: true` (#389).
+    #
     # @param json [String] the JSON text
+    # @param strict_duplicate_keys [Boolean] refuse duplicate object
+    #   keys regardless of the resolved json gem
     # @return [Object] the parsed Ruby document
-    def parse(json)
-      ::Yeptris::JSON.load(json)
+    def parse(json, strict_duplicate_keys: false)
+      ::Yeptris::JSON.load(json, strict_duplicate_keys: strict_duplicate_keys)
     end
 
     # Generate compact JSON text.
