@@ -14,6 +14,7 @@ module Canon
   module Rebaseliner
     autoload :AtomicWriter, "canon/rebaseliner/atomic_writer"
     autoload :Logger, "canon/rebaseliner/logger"
+    autoload :Prism, "canon/rebaseliner/prism"
     autoload :HeredocTarget, "canon/rebaseliner/heredoc_target"
     autoload :HeredocRewriter, "canon/rebaseliner/heredoc_rewriter"
     autoload :HeredocLocator, "canon/rebaseliner/heredoc_locator"

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "prism"
-
 module Canon
   module Rebaseliner
     # Parse a spec file with Prism, locate the matcher invocation at a

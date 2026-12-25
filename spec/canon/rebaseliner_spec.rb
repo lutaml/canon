@@ -40,6 +40,19 @@ RSpec.describe Canon::Rebaseliner do
     end
   end
 
+  describe "parser seam" do
+    # Ruby 4.1 bundles prism as a gem, so a consumer bundle without a
+    # `gem "prism"` line cannot require it; the interpreter's own parser
+    # (Ruby::Prism) serves the rebaseliner there.
+    it "resolves to the interpreter parser on Ruby 4.1+ and the gem before" do
+      parser = described_class::Prism
+      expected = defined?(Ruby::Prism) ? Ruby::Prism : Prism
+
+      expect(parser).to equal(expected)
+      expect(parser.parse("x = 1").value).to be_a(expected::ProgramNode)
+    end
+  end
+
   describe "end-to-end fixture rewrites" do
     # Run a fixture spec file in a subprocess with the rebaseliner env var
     # set, then assert the file content was (or was not) modified.
