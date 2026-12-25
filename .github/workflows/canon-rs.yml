@@ -1,18 +1,19 @@
 name: canon-rs
 
+# The Rust runtime lives in its own repository (moxml/canon-rs). This
+# workflow is the Ruby side of the cross-runtime canonical identity
+# contract (canon#351): canon-rs's conformance corpus was generated from
+# this gem, and canon-rs's own CI re-derives every corpus section from
+# the RELEASED canon gem. Here the gem's main — the code in this
+# repository, `ruby -Ilib` — reproduces the corpus that canon-rs's main
+# asserts against, so a canonical-form change on this side lands as a red
+# run in both repositories, never as a silent divergence.
+
 on:
   push:
     branches: [main]
-    paths: ['canon-rs/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/canon-rs.yml']
   pull_request:
-    paths: ['canon-rs/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/canon-rs.yml']
   workflow_dispatch:
-    inputs:
-      publish:
-        description: "Publish canon-rs to crates.io after the suite succeeds (needs the crates.io Trusted Publisher registration)"
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -22,89 +23,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  rust:
-    name: canon-rs (Rust)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: canon-rs
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Checkout leptris engine
-        uses: actions/checkout@v4
-        with:
-          repository: leptris/leptris
-          ref: main
-          path: engine-leptris
-
-      - name: Checkout yeptris engine
-        uses: actions/checkout@v4
-        with:
-          repository: leptris/yeptris
-          ref: main
-          path: engine-yeptris
-
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
-
-      - name: Install utf8proc
-        working-directory: ${{ github.workspace }}
-        run: sudo apt-get update && sudo apt-get install -y libutf8proc-dev
-
-      - name: Build libleptris shared library
-        working-directory: ${{ github.workspace }}
-        shell: bash
-        run: |
-          cmake -B engine-leptris/build-shared -S engine-leptris \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DLEPTRIS_BUILD_SHARED=ON -DLEPTRIS_BUILD_STATIC=OFF \
-            -DBUILD_TESTING=OFF -DLEPTRIS_BUILD_CLI=OFF \
-            -DLEPTRIS_BUILD_BENCHMARKS=OFF \
-            -DLEPTRIS_ENABLE_UTF8PROC=ON
-          cmake --build engine-leptris/build-shared --config Release
-          LIB=$(find engine-leptris/build-shared -type f -o -type l 2>/dev/null | grep -iE '(lib)?leptris\.(dylib|so)$' | head -1)
-          if [ -z "$LIB" ]; then
-            echo "ERROR: libleptris shared library not found"
-            exit 1
-          fi
-          LIBDIR=$(cd "$(dirname "$LIB")" && pwd)
-          echo "LEPTRIS_LIB_PATH=$LIBDIR" >> "$GITHUB_ENV"
-          echo "LD_LIBRARY_PATH=$LIBDIR" >> "$GITHUB_ENV"
-          echo "Built: $LIB"
-
-      - name: Build libyeptris shared library
-        working-directory: ${{ github.workspace }}
-        shell: bash
-        run: |
-          cmake -B engine-yeptris/build-shared -S engine-yeptris \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DYEPTRIS_BUILD_SHARED=ON -DYEPTRIS_BUILD_STATIC=OFF \
-            -DBUILD_TESTING=OFF -DYEPTRIS_BUILD_CLI=OFF \
-            -DYEPTRIS_BUILD_BENCHMARKS=OFF
-          cmake --build engine-yeptris/build-shared --config Release
-          LIB=$(find engine-yeptris/build-shared -type f -o -type l 2>/dev/null | grep -iE '(lib)?yeptris\.(dylib|so)$' | head -1)
-          if [ -z "$LIB" ]; then
-            echo "ERROR: libyeptris shared library not found"
-            exit 1
-          fi
-          LIBDIR=$(cd "$(dirname "$LIB")" && pwd)
-          echo "YEPTRIS_LIB_PATH=$LIBDIR" >> "$GITHUB_ENV"
-          echo "LD_LIBRARY_PATH=$LIBDIR:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
-          echo "Built: $LIB"
-
-      - name: Format check
-        run: cargo fmt --check
-
-      - name: Clippy
-        run: cargo clippy --all-targets -- -D warnings
-
-      - name: Tests
-        run: cargo test
-
   cross-runtime:
-    name: canon-rs cross-runtime identity (Rust vs Ruby)
+    name: canon-rs cross-runtime identity (Ruby vs corpus)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -114,36 +34,12 @@ jobs:
           ruby-version: "3.4"
           bundler-cache: true
 
-      # The Rust job asserts canon-rs against the shared conformance
-      # corpus; this job re-derives every corpus section from the Ruby
-      # canon gem. Both green pins Rust == Ruby == corpus.
-      - name: Ruby canon gem reproduces the shared conformance corpus
-        run: bundle exec ruby canon-rs/scripts/cross_runtime_identity.rb
+      - name: Checkout the canon-rs repository (corpus + identity script)
+        uses: actions/checkout@v4
+        with:
+          repository: moxml/canon-rs
+          ref: main
+          path: canon-rs-upstream
 
-  # crates.io Trusted Publishing: the crate's Trusted Publisher must name
-  # this repository (moxml/canon) and this workflow file (canon-rs.yml),
-  # with no environment, at https://crates.io/crates/canon-rs/settings.
-  # The step exchanges the job's OIDC token for a short-lived registry
-  # token; no secret is stored in the repository. The version comes from
-  # canon-rs/Cargo.toml.
-  publish:
-    name: Publish canon-rs to crates.io
-    needs: [rust, cross-runtime]
-    if: github.event_name == 'workflow_dispatch' && inputs.publish
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - id: auth
-        uses: rust-lang/crates-io-auth-action@v1
-
-      - name: Publish canon-rs
-        working-directory: canon-rs
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
-        run: cargo publish --no-verify
+      - name: This repository's canon reproduces the canon-rs corpus
+        run: bundle exec ruby -Ilib canon-rs-upstream/scripts/cross_runtime_identity.rb
