@@ -11,13 +11,25 @@ module Canon
     class XmlValidator < BaseValidator
       # Validate XML input
       #
+      # A worker Ractor always takes the engine lane: Nokogiri's C
+      # extension is Ractor-unsafe (libxml2 keeps global state), so a
+      # worker that reached +nokogiri_validate!+ died inside the extension
+      # with +Ractor::UnsafeError+ instead of parsing — which is what
+      # kept +Canon.parse_xml+ unusable off the main Ractor once its
+      # Proc-generated definition was replaced (lutaml/canon#365).
+      # +Canon::RactorUnsafeEngineError+ names the same law for the
+      # CANON_XML_BACKEND=nokogiri engine; validation has no engine to
+      # refuse, it simply parses through the worker-safe one. The Ractor
+      # test comes first because +NokogiriLoader.available?+ runs a
+      # +require+, which a worker below Ruby 3.4 cannot do at all.
+      #
       # @param input [String] The XML string to validate
       # @raise [Canon::ValidationError] If XML is malformed
       # @return [void]
       def self.validate!(input)
         return if input.nil? || input.strip.empty?
 
-        if Canon::NokogiriLoader.available?
+        if Canon::RactorSupport.main_ractor? && Canon::NokogiriLoader.available?
           nokogiri_validate!(input)
         else
           engine_validate!(input)

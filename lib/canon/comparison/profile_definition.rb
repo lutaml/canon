@@ -64,11 +64,42 @@ module Canon
         definition.to_h
       end
 
-      # Create DSL methods for each dimension
-      VALID_DIMENSIONS.each do |dimension|
-        define_method(dimension) do |behavior|
-          @settings[dimension] = behavior
-        end
+      # The DSL's dimension setters: one per dimension in
+      # VALID_DIMENSIONS, each recording the behavior the profile asks for.
+      #
+      # Plain +def+s, not methods generated from a block: Ruby refuses to
+      # call a Proc-defined method outside the Ractor that defined it, so
+      # generating the setters made a profile DSL block raise "defined
+      # with an un-shareable Proc in a different Ractor" inside a worker
+      # (lutaml/canon#365). VALID_DIMENSIONS stays the list the
+      # validation reads; a dimension added to it adds a setter here, and
+      # the profile DSL specs pin the two lists together.
+      def text_content(behavior)
+        @settings[:text_content] = behavior
+      end
+
+      def structural_whitespace(behavior)
+        @settings[:structural_whitespace] = behavior
+      end
+
+      def attribute_presence(behavior)
+        @settings[:attribute_presence] = behavior
+      end
+
+      def attribute_order(behavior)
+        @settings[:attribute_order] = behavior
+      end
+
+      def attribute_values(behavior)
+        @settings[:attribute_values] = behavior
+      end
+
+      def element_position(behavior)
+        @settings[:element_position] = behavior
+      end
+
+      def comments(behavior)
+        @settings[:comments] = behavior
       end
 
       # Set preprocessing mode

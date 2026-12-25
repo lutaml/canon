@@ -1183,6 +1183,16 @@ Threads inside one Ractor share that Ractor's Context. The caches are
 plain Hashes written under the GVL, so a concurrent intern of the same
 string costs at most one duplicated frozen copy — never a corrupt cache.
 
+The public format shorthands run in a worker too: `Canon.parse_xml`,
+`Canon.format_xml`, `Canon.digest_xml` and their siblings for YAML, JSON
+and HTML are ordinary method definitions, so a worker calls them and gets
+the main Ractor's own bytes and digests. They used to be generated from
+blocks, which Ruby can only call in the Ractor that defined them. XML
+validation is the one branch that differs per Ractor: a worker validates
+through the moxml/leptris engine instead of Nokogiri, so a malformed
+document raised in a worker carries the engine's error message rather
+than Nokogiri's line/column detail.
+
 === Nokogiri is main-Ractor-only
 
 Nokogiri's C extension is not Ractor-safe (libxml2 global state), so the
@@ -1206,8 +1216,8 @@ processes: the default engine is moxml with the leptris adapter whenever
 leptris is installed.
 
 The conformance suite lives in `spec/canon/ractor/`: cold and warm worker
-canonicalization, three-worker runs, main-vs-worker digest parity, and the
-Nokogiri guard.
+canonicalization, three-worker runs, main-vs-worker digest parity, the
+public format shorthands, the profile DSL, and the Nokogiri guard.
 
 == See also
 
