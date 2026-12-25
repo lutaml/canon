@@ -12,7 +12,7 @@ module Canon
   #
   # Cached values are mutable, per-Ractor state: every Ractor — the main
   # one included — owns its own {Store}, so neither a lock nor a cache
-  # table crosses the Ractor boundary (lutaml/canon#367).  Only the
+  # table crosses the Ractor boundary (moxml/canon#367).  Only the
   # immutable metadata (the size limit) is shared.
   #
   # @example Cache a parsed document
@@ -26,7 +26,7 @@ module Canon
     MAX_CACHE_SIZE = 100
 
     # Worker Ractors keep their store in the Ractor-local bag that
-    # lutaml/canon#371's RactorSupport.local uses.
+    # moxml/canon#371's RactorSupport.local uses.
     LOCAL_SLOT = :canon_ractor_local
     STORE_KEY = :cache_store
     private_constant :LOCAL_SLOT, :STORE_KEY
@@ -109,13 +109,13 @@ module Canon
     class << self
       # The cache store of the current Ractor.
       #
-      # Follows canon's two-tier Ractor law (lutaml/canon#371): global
+      # Follows canon's two-tier Ractor law (moxml/canon#371): global
       # read-only content is shared, mutable state stays per Ractor. The
       # main Ractor keeps its store in this module's ivar, shared by the
       # threads running in it; a worker Ractor — which Ruby forbids from
       # setting a module ivar — keeps its own in its Ractor-local bag. No
       # cache table and no lock crosses the Ractor boundary
-      # (lutaml/canon#367).
+      # (moxml/canon#367).
       #
       # @return [Store] the Ractor-local cache
       def store
@@ -175,7 +175,7 @@ module Canon
 
       # True in the main Ractor, and on runtimes without Ractor — the only
       # Ractor allowed to hold module-level state. The same test as
-      # lutaml/canon#371's RactorSupport.main_ractor?; carried locally so
+      # moxml/canon#371's RactorSupport.main_ractor?; carried locally so
       # this fix does not depend on that PR.
       def main_ractor?
         !defined?(::Ractor) || ::Ractor.current == ::Ractor.main

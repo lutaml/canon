@@ -44,7 +44,7 @@ module Canon
       # parse boundaries (Canon::Xml::DataModel.from_xml, etc.) so the
       # diff report can surface libxml-level FATAL conditions that
       # would otherwise be silently swallowed and produce misleading
-      # diffs against a partially-loaded tree.  See lutaml/canon#130.
+      # diffs against a partially-loaded tree.  See moxml/canon#130.
       #
       # @return [Array<String>] Parse errors as strings (empty by default)
       def parse_errors

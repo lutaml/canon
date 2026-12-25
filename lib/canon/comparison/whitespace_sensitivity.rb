@@ -270,7 +270,7 @@ module Canon
         # comparison runs, so the main Ractor keeps the module ivar and
         # a worker keeps its own in the Ractor-local bag — Ruby forbids
         # a non-main Ractor from setting a module ivar
-        # (lutaml/canon#361).
+        # (moxml/canon#361).
         def resolved_sets_cache
           if Canon::RactorSupport.main_ractor?
             @resolved_sets_cache ||= {}.compare_by_identity

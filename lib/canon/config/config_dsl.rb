@@ -11,7 +11,7 @@ module Canon
     # per-class registry so other components (EnvSchema, TypeConverter)
     # can discover it without duplicating the schema.
     #
-    # Goals (lutaml/canon TODO.improve/07):
+    # Goals (moxml/canon TODO.improve/07):
     # - Eliminate the 5-line getter/setter boilerplate per attribute
     # - Provide a single source of truth for attribute types/enums
     # - Keep the public API stable (methods behave exactly as before)

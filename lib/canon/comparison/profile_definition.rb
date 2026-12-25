@@ -71,7 +71,7 @@ module Canon
       # call a Proc-defined method outside the Ractor that defined it, so
       # generating the setters made a profile DSL block raise "defined
       # with an un-shareable Proc in a different Ractor" inside a worker
-      # (lutaml/canon#365). VALID_DIMENSIONS stays the list the
+      # (moxml/canon#365). VALID_DIMENSIONS stays the list the
       # validation reads; a dimension added to it adds a setter here, and
       # the profile DSL specs pin the two lists together.
       def text_content(behavior)

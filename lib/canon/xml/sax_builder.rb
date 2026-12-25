@@ -92,7 +92,7 @@ strip_doctype: false)
         # Captured libxml errors during SAX parsing.  Surfaced on the
         # resulting RootNode so the diff report can warn the user
         # when a FATAL parse error has caused content loss
-        # (see lutaml/canon#130).
+        # (see moxml/canon#130).
         @parse_errors = []
       end
 

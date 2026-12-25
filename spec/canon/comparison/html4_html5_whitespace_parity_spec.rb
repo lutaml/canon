@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-# Regression test for https://github.com/lutaml/canon/issues/118
+# Regression test for https://github.com/moxml/canon/issues/118
 #
 # HTML4 and HTML5 share HTML's content-model whitespace rules, so
 # be_html4_equivalent_to and be_html5_equivalent_to must return the same

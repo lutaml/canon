@@ -6,7 +6,7 @@ require "support/ractor_worker"
 # The option table is GLOBAL READ-ONLY content: the main Ractor builds it
 # once and publishes it deep-frozen, so every worker reads the same object;
 # a worker that arrives first builds its own copy into its Ractor-local bag
-# (lutaml/canon#375).
+# (moxml/canon#375).
 RSpec.describe "Canon::Options::Registry across Ractors" do
   include RactorWorkerSupport
 

@@ -7,11 +7,11 @@ require "support/ractor_worker"
 # comparator defaults) are GLOBAL READ-ONLY content, published deep-frozen
 # so worker Ractors read them; the custom-profile registry is republished on
 # every main-Ractor registration, and a worker's own registrations stay in
-# that worker's bag (lutaml/canon#366, #375).
+# that worker's bag (moxml/canon#366, #375).
 #
 # The DSL block a profile is defined with is exercised in a worker below:
 # its dimension setters are plain `def`s, so a worker can define a profile
-# of its own (lutaml/canon#365 — they used to be Proc-backed, which made
+# of its own (moxml/canon#365 — they used to be Proc-backed, which made
 # every DSL block raise "defined with an un-shareable Proc in a different
 # Ractor" off the main Ractor).
 RSpec.describe "Canon::Comparison across Ractors" do

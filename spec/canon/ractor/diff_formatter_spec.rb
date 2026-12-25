@@ -4,7 +4,7 @@ require "spec_helper"
 require "support/ractor_worker"
 
 # The XML comparison pipeline and DiffFormatter in a worker Ractor
-# (lutaml/canon#361):
+# (moxml/canon#361):
 #
 # * Canon::Comparison::WhitespaceSensitivity memoized the resolved
 #   element sets in a module ivar while a comparison ran — a worker hit

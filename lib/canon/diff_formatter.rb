@@ -403,7 +403,7 @@ module Canon
       # Parse-error banner.  When libxml flagged any errors during
       # parsing, surface them at the top of the report so the user
       # is not left chasing diffs that describe a partial tree.
-      # See lutaml/canon#130.
+      # See moxml/canon#130.
       if comparison_result.is_a?(Canon::Comparison::ComparisonResult) &&
           comparison_result.parse_errors?
         output << format_parse_error_banner(
@@ -529,7 +529,7 @@ module Canon
     # Render the parse-error banner that appears at the top of the
     # diff report when libxml flagged any errors during parsing.
     # Names the offending side(s) and warns that the diff below
-    # describes the parsed tree, not the input.  See lutaml/canon#130.
+    # describes the parsed tree, not the input.  See moxml/canon#130.
     #
     # @param errors_expected [Array<String>] Errors from the expected side
     # @param errors_received [Array<String>] Errors from the received side
@@ -1003,7 +1003,7 @@ module Canon
         require "canon/pretty_printer/html"
         # Fixture-ready mode actually indents (libxml FORMAT save flag
         # via AS_XHTML).  The default mode is structurally faithful but
-        # does not indent on HTML5 input -- see lutaml/canon#133.
+        # does not indent on HTML5 input -- see moxml/canon#133.
         printer = Canon::PrettyPrinter::Html.new(
           indent: @pretty_printer_indent,
           indent_type: indent_type_str,

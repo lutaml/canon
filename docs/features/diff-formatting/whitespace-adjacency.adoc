@@ -221,7 +221,7 @@ whitespace node as a single normative `:whitespace_adjacency` diff.
 == History
 
 The cascade behaviour was reported in
-https://github.com/lutaml/canon/issues/137[issue #137]. The fix landed
+https://github.com/moxml/canon/issues/137[issue #137]. The fix landed
 as a report-only re-alignment in PR #138. PR #141 replaced the
 misleading `:surrounding`/`:preceding`/`:following` position labels
 with direction-faithful wording (`before`/`after`/`adjacent to`).

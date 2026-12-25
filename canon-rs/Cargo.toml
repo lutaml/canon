@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.85"
 description = "Canonicalization and equivalence for XML, JSON, and YAML — the Rust port of the Ruby canon contract"
 license = "MIT"
-repository = "https://github.com/lutaml/canon"
+repository = "https://github.com/moxml/canon"
 
 [lib]
 name = "canon_rs"

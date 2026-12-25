@@ -6,7 +6,7 @@ require "support/ractor_worker"
 # The resolved YAML engine is per-Ractor Context: the main Ractor keeps the
 # memo in the module ivar, a worker in its own bag — Ruby forbids a non-main
 # Ractor from writing the ivar, so the first YAML call in a worker raised
-# Ractor::IsolationError (lutaml/canon#375).
+# Ractor::IsolationError (moxml/canon#375).
 RSpec.describe "Canon::YamlBackend across Ractors" do
   include RactorWorkerSupport
 

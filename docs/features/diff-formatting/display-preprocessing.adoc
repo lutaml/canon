@@ -229,7 +229,7 @@ This causes two related problems for line-by-line diffs:
   collapses onto one line.  A change anywhere inside the paragraph marks the
   whole line as changed; there is no way to see which part differs.  This is
   the pathological case documented in
-  https://github.com/lutaml/canon/issues/53[issue #53].
+  https://github.com/moxml/canon/issues/53[issue #53].
 
 === Why stripping whitespace does not work
 
@@ -466,7 +466,7 @@ which causes `HtmlFormatter` to take the `format_with_pipeline` path. That
 path works correctly and produces full HTML content diffs.
 
 The legacy DOM path is scheduled for removal (see
-https://github.com/lutaml/canon/issues/84[issue #84]), after which
+https://github.com/moxml/canon/issues/84[issue #84]), after which
 `HtmlFormatter` will exclusively use the DiffNodes pipeline.
 
 === Trailing content-space before inline elements: mixed-content false positive

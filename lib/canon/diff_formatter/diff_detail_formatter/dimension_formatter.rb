@@ -352,7 +352,7 @@ expand_difference: false)
           # Mirrors format_element_structure_details above.  Without this
           # short-circuit, the ambiguous-pair fallback further down would
           # serialize the present side's *parent subtree* in full,
-          # producing a misleading diff payload.  See lutaml/canon#125.
+          # producing a misleading diff payload.  See moxml/canon#125.
           if node1.nil? ^ node2.nil?
             return format_text_content_one_sided(node1, node2, use_color)
           end
@@ -446,7 +446,7 @@ expand_difference: false)
         # Whether a node is an element (Canon or Nokogiri), used to
         # detect element-shaped diffs that have been misclassified as
         # :text_content and route them to element-structure rendering.
-        # See lutaml/canon#125 follow-up.
+        # See moxml/canon#125 follow-up.
         def self.present_is_element?(node)
           return false unless node
 
@@ -478,7 +478,7 @@ expand_difference: false)
           # comparator misclassified an element orphan as
           # :text_content), delegate to the element-structure
           # formatter rather than rendering the element as +text ""+.
-          # The construction-side fix in lutaml/canon#125 follow-up
+          # The construction-side fix in moxml/canon#125 follow-up
           # removes the immediate failure mode, but other paths could
           # still misclassify and the formatter must produce a
           # best-effort element representation, never +text ""+.

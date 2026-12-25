@@ -121,13 +121,13 @@ Choose your interface:
 == Getting Help
 
 **Found a bug?**::
-link:https://github.com/lutaml/canon/issues[Report an issue on GitHub]
+link:https://github.com/moxml/canon/issues[Report an issue on GitHub]
 
 **Have a question?**::
 Check link:reference/[Reference] or search this documentation
 
 **Want to contribute?**::
-See link:https://github.com/lutaml/canon/tree/main/docs[Documentation source on GitHub]
+See link:https://github.com/moxml/canon/tree/main/docs[Documentation source on GitHub]
 
 == What's New
 
@@ -140,4 +140,4 @@ See link:https://github.com/lutaml/canon/tree/main/docs[Documentation source on 
 * Configuration profiles with element-level whitespace classification
 * Three-way whitespace sensitivity: strict, normalize, insensitive
 
-See link:https://github.com/lutaml/canon/releases[Full Changelog]
+See link:https://github.com/moxml/canon/releases[Full Changelog]

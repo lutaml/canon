@@ -2,7 +2,7 @@
 
 module Canon
   # Two-tier Ractor support for canon's process-level state
-  # (lutaml/canon#361):
+  # (moxml/canon#361):
   #
   # * GLOBAL READ-ONLY content can be shared. The character-map tables are
   #   built once on the main Ractor and published deep-frozen

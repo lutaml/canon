@@ -30,7 +30,7 @@ were six genuinely reordered <?rfc?> PIs whose order mismatch
 FEATURE_HDR's old serializer fingerprint; expectations aligned in
 metanorma-ietf#388 (blocked only by main's known sourcecode reds).
 
-== lutaml/canon
+== moxml/canon
 
 [cols="1,1,2"]
 |===

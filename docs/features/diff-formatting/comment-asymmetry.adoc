@@ -155,6 +155,6 @@ Both comparison paths delegate to `ChildRealignment.walk`:
 == History
 
 The false-positive cascade was reported in
-https://github.com/lutaml/canon/issues/144[issue #144]. The fix
+https://github.com/moxml/canon/issues/144[issue #144]. The fix
 mirrors the structure of the `:whitespace_adjacency` work in
-https://github.com/lutaml/canon/issues/137[issue #137].
+https://github.com/moxml/canon/issues/137[issue #137].

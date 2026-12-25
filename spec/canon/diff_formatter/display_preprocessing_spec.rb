@@ -386,7 +386,7 @@ RSpec.describe "DiffFormatter display preprocessing" do
 
       # NOTE: Standalone HTML format without DiffNodes (empty differences array)
       # returns only the header line — the legacy DOM path that would have handled
-      # this is being removed (see https://github.com/lutaml/canon/issues/84).
+      # this is being removed (see https://github.com/moxml/canon/issues/84).
       # Content-diff for HTML is fully supported via the RSpec matcher
       # (be_html_equivalent_to), which always supplies DiffNodes.
       it "does not raise for content-differing HTML (legacy path being removed — see issue #84)" do
