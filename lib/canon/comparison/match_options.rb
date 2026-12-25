@@ -92,7 +92,7 @@ module Canon
           return "" if text.nil?
 
           text.to_s
-            .gsub(/[\p{Space} ]+/, " ") # Collapse all whitespace to single space
+            .gsub(/\p{Space}+/, " ") # Collapse all whitespace to single space
             .strip # Remove leading/trailing whitespace
         end
 
@@ -137,7 +137,7 @@ module Canon
           when :strip
             value.to_s.strip
           when :compact
-            value.to_s.gsub(/[\p{Space} ]+/, " ")
+            value.to_s.gsub(/\p{Space}+/, " ")
           when :normalize
             normalize_text(value)
           when :ignore

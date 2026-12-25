@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "prism"
-
 module Canon
   module Rebaseliner
     # Resolve a Prism AST node (the `expected` argument passed to a Canon
