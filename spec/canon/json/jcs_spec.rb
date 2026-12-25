@@ -26,6 +26,29 @@ RSpec.describe Canon::Json::JCS do
     end
   end
 
+  describe "duplicate object keys (I-JSON)" do
+    it "rejects duplicate keys at the top level" do
+      expect { canonicalize('{"a":1,"a":2}') }
+        .to raise_error(described_class::Error, /duplicate key/)
+    end
+
+    it "treats escaped and literal spellings as the same key" do
+      expect { canonicalize('{"a":1,"\u0061":2}') }
+        .to raise_error(described_class::Error, /duplicate key/)
+    end
+
+    it "checks each object scope independently" do
+      expect(canonicalize('{"a":1,"b":{"a":2}}')).to eq(
+        '{"a":1,"b":{"a":2}}',
+      )
+    end
+
+    it "rejects duplicates in objects nested in arrays" do
+      expect { canonicalize('[{"a":1,"a":2}]') }
+        .to raise_error(described_class::Error, /duplicate key/)
+    end
+  end
+
   describe "number serialization (ECMA-262 Number::toString)" do
     {
       0 => "0",

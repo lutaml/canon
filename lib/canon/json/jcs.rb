@@ -23,7 +23,12 @@ module Canon
       #   already-parsed Ruby object graph
       # @return [String] the RFC 8785 canonical form
       def canonicalize(json)
-        doc = json.is_a?(String) ? Canon::JsonParsing.parse(json) : json
+        if json.is_a?(String)
+          ensure_no_duplicate_keys!(json)
+          doc = Canon::JsonParsing.parse(json)
+        else
+          doc = json
+        end
         serialize(doc)
       end
 
@@ -166,6 +171,68 @@ module Canon
         "#{mantissa}e#{e.negative? ? '-' : '+'}#{e.abs}"
       end
       # rubocop:enable Naming/MethodParameterName
+
+      # RFC 7493 (I-JSON) forbids duplicate object keys. The engine
+      # parse defers that verdict to the resolved json gem on some
+      # yeptris versions (json 2.x keeps the last value), so scan the
+      # raw document before parsing.
+      def ensure_no_duplicate_keys!(json)
+        stack = []
+        index = 0
+        length = json.length
+        while index < length
+          char = json[index]
+          case char
+          when "{"
+            stack << {}
+            index += 1
+          when "["
+            stack << nil
+            index += 1
+          when "}", "]"
+            stack.pop
+            index += 1
+          when '"'
+            key, index = read_json_string(json, index)
+            colon = index
+            colon += 1 while colon < length && json_whitespace?(json[colon])
+            next unless json[colon] == ":" && stack.last
+
+            raise Error, %(duplicate key "#{key}" in JSON object) if
+              stack.last.key?(key)
+
+            stack.last[key] = true
+          else
+            index += 1
+          end
+        end
+      rescue ::Yeptris::ParseError
+        # Let the normal parse report the malformed document.
+        nil
+      end
+
+      def read_json_string(json, start)
+        index = start + 1
+        length = json.length
+        while index < length
+          char = json[index]
+          if char == "\\"
+            index += 2
+          elsif char == '"'
+            token = json[start..index]
+            return [Canon::JsonParsing.parse(token), index + 1]
+          else
+            index += 1
+          end
+        end
+        raise ::Yeptris::ParseError, "unterminated JSON string"
+      end
+
+      def json_whitespace?(char)
+        " \t\r\n".include?(char)
+      end
+      private_class_method :ensure_no_duplicate_keys!, :read_json_string,
+                           :json_whitespace?
 
       # RFC 8785 §3.2.3: keys sort by their UTF-16 code units (the
       # ECMAScript array sort). Ruby string <=> compares by codepoint,
