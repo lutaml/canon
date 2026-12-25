@@ -2,31 +2,31 @@
   "html_canon": {
     "simple-p": {
       "input": "<p>hi</p>",
-      "form": "<html><body><p>hi</p></body></html>"
+      "form": "<html><head></head><body><p>hi</p></body></html>"
     },
     "block-siblings": {
       "input": "<div><p>a</p><p>b</p></div>",
-      "form": "<html><body><div><p>a</p> <p>b</p></div></body></html>"
+      "form": "<html><head></head><body><div><p>a</p> <p>b</p></div></body></html>"
     },
     "uppercase-ws": {
       "input": "<P>Hello   world</P>",
-      "form": "<html><body><p>Hello world</p></body></html>"
+      "form": "<html><head></head><body><p>Hello world</p></body></html>"
     },
     "attr-sort": {
       "input": "<div  b=\"2\" a=\"1\">x</div>",
-      "form": "<html><body><div a=\"1\" b=\"2\">x</div></body></html>"
+      "form": "<html><head></head><body><div a=\"1\" b=\"2\">x</div></body></html>"
     },
     "implied-li": {
       "input": "<ul><li>one<li>two</ul>",
-      "form": "<html><body><ul><li>one</li> <li>two</li></ul></body></html>"
+      "form": "<html><head></head><body><ul><li>one</li> <li>two</li></ul></body></html>"
     },
     "pre-ws": {
       "input": "<pre>  a\n   b</pre>",
-      "form": "<html><body><pre>  a\n   b</pre></body></html>"
+      "form": "<html><head></head><body><pre>  a\n   b</pre></body></html>"
     },
     "inline-spacing": {
       "input": "<p>a <b>bold</b> c</p>",
-      "form": "<html><body><p>a <b>bold</b> c</p></body></html>"
+      "form": "<html><head></head><body><p>a <b>bold</b> c</p></body></html>"
     },
     "full-doc": {
       "input": "<!DOCTYPE html><html><head><title>T</title></head><body><p>x</p></body></html>",
@@ -34,15 +34,15 @@
     },
     "nested-blocks": {
       "input": "<div><div><p>a</p></div><p>b</p></div>",
-      "form": "<html><body><div><div><p>a</p></div> <p>b</p></div></body></html>"
+      "form": "<html><head></head><body><div><div><p>a</p></div> <p>b</p></div></body></html>"
     },
     "comment": {
       "input": "<p>x</p><!-- c -->",
-      "form": "<html><body><p>x</p> <!-- c --></body></html>"
+      "form": "<html><head></head><body><p>x</p> <!-- c --></body></html>"
     },
     "table": {
       "input": "<table><tr><td>a</td><td>b</td></tr></table>",
-      "form": "<html><body><table><tr><td>a</td> <td>b</td></tr></table></body></html>"
+      "form": "<html><head></head><body><table><tbody><tr><td>a</td> <td>b</td></tr></tbody></table></body></html>"
     },
     "head-title": {
       "input": "<title>T</title><p>x</p>",
@@ -50,27 +50,27 @@
     },
     "inline-tags": {
       "input": "<p><span>a</span> <span>b</span></p>",
-      "form": "<html><body><p><span>a</span> <span>b</span></p></body></html>"
+      "form": "<html><head></head><body><p><span>a</span> <span>b</span></p></body></html>"
     },
     "ws-between-inline": {
       "input": "<p>a   <b>b</b></p>",
-      "form": "<html><body><p>a <b>b</b></p></body></html>"
+      "form": "<html><head></head><body><p>a <b>b</b></p></body></html>"
     },
     "entity": {
       "input": "<p>a &amp; b</p>",
-      "form": "<html><body><p>a &amp; b</p></body></html>"
+      "form": "<html><head></head><body><p>a &amp; b</p></body></html>"
     },
     "br-void": {
       "input": "<p>a<br>b</p>",
-      "form": "<html><body><p>a<br>b</p></body></html>"
+      "form": "<html><head></head><body><p>a<br>b</p></body></html>"
     },
     "script": {
       "input": "<script>if (a < b) { x(); }</script><p>y</p>",
-      "form": "<html><body><script>if (a < b) { x(); }</script><p>y</p></body></html>"
+      "form": "<html><head><script>if (a < b) { x(); }</script></head><body><p>y</p></body></html>"
     },
     "style": {
       "input": "<style>p { color: red; }</style><p>y</p>",
-      "form": "<html><body><style>p { color: red; }</style><p>y</p></body></html>"
+      "form": "<html><head><style>p { color: red; }</style></head><body><p>y</p></body></html>"
     },
     "xhtml": {
       "input": "<?xml version=\"1.0\"?><html xmlns=\"http://www.w3.org/1999/xhtml\"><body><p>x</p></body></html>",
@@ -78,11 +78,11 @@
     },
     "empty-p": {
       "input": "<p></p>",
-      "form": "<html><body><p></p></body></html>"
+      "form": "<html><head></head><body><p></p></body></html>"
     },
     "multiline": {
       "input": "<div>\n  <p>a</p>\n  <p>b</p>\n</div>",
-      "form": "<html><body><div> <p>a</p> <p>b</p> </div></body></html>"
+      "form": "<html><head></head><body><div> <p>a</p> <p>b</p> </div></body></html>"
     }
   },
   "html_equivalence": {

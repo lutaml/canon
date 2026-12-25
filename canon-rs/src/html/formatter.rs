@@ -97,7 +97,11 @@ fn is_xhtml(input: &str) -> bool {
 }
 
 pub(crate) fn parse_html_document(input: &str) -> Result<Document> {
-    Document::parse_html4(input.as_bytes()).map_err(|error| Error::HtmlParse(error.to_string()))
+    // The WHATWG lane: the Ruby canon gem's engine_html_parse calls
+    // moxml parse_html, whose default became the HTML5 (WHATWG) parser
+    // in moxml 0.6.59 — the document always carries the implied
+    // <html><head/><body> shape (leptris crate: Document::parse_html).
+    Document::parse_html(input.as_bytes()).map_err(|error| Error::HtmlParse(error.to_string()))
 }
 
 fn parse_xhtml_document(input: &str) -> Result<Document> {
