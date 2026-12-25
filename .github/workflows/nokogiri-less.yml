@@ -30,6 +30,10 @@ jobs:
         include:
           - { os: ubuntu-latest, ruby-version: "3.3" }
           - { os: ubuntu-latest, ruby-version: "4.0" }
+          # Ruby 4.1 (GA 2026-12-25): the engine-served HTML/XML contract
+          # must hold on the newest Ruby too. No Windows 4.1 leg yet —
+          # ruby/setup-ruby ships no Windows 4.1 build.
+          - { os: ubuntu-latest, ruby-version: "4.1" }
           - { os: windows-latest, ruby-version: "3.4" }
     env:
       CANON_SIMULATE_NO_NOKOGIRI: "1"
