@@ -31,11 +31,12 @@ jobs:
           - { os: ubuntu-latest, ruby-version: "3.3" }
           - { os: ubuntu-latest, ruby-version: "4.0" }
           # Ruby 4.1 (GA 2026-12-25): the engine-served HTML/XML contract
-          # must hold on the newest Ruby too; ruby/setup-ruby v1.351.0
-          # carries the Windows 4.1.0 build.
+          # must hold on the newest Ruby too. No Windows 4.1 leg yet:
+          # ruby/setup-ruby exposes 4.1.0 on Windows only as the MSVC
+          # (mswin) build — RubyInstaller has no 4.1.0 build, and the
+          # UCRT gems (leptris) target UCRT.
           - { os: ubuntu-latest, ruby-version: "4.1" }
           - { os: windows-latest, ruby-version: "3.4" }
-          - { os: windows-latest, ruby-version: "4.1" }
     env:
       CANON_SIMULATE_NO_NOKOGIRI: "1"
     steps:
