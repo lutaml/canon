@@ -34,7 +34,7 @@ XML
 
 RSpec.describe "the XML lane in worker Ractors" do
   before do
-    skip RactorSpecSupport::UNSUPPORTED unless RactorSpecSupport.workers_supported?
+    skip RactorSpecSupport.skip_reason if RactorSpecSupport.skip_reason
     skip RactorSpecSupport::NOKOGIRI_BACKEND if Canon::XmlBackend.nokogiri?
 
     # The native-C14N capability probe is memoized in a class ivar on the

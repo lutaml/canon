@@ -3,6 +3,7 @@
 require_relative "spec_helper"
 require "open3"
 require "rbconfig"
+require "support/ractor"
 
 # Canon's process-level state follows the two-tier Context law: the
 # character-map tables are global read-only content (built on the main
@@ -11,6 +12,10 @@ require "rbconfig"
 # a process that spawned a Ractor can disturb later examples, and Ruby <
 # 3.4 has no Ractor#value.
 RSpec.describe "Canon from a non-main Ractor" do
+  before do
+    skip RactorSpecSupport::WINDOWS_HANG if RactorSpecSupport.windows_hang?
+  end
+
   def run_script(body)
     script = <<~RUBY
       require "timeout"

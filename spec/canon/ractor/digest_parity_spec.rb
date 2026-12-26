@@ -34,7 +34,7 @@ RACTOR_PI_DOCUMENT = RACTOR_PARITY_CORPUS.fetch("prolog and epilog PIs")
 
 RSpec.describe "main vs worker canonical bytes and digests" do
   before do
-    skip RactorSpecSupport::UNSUPPORTED unless RactorSpecSupport.workers_supported?
+    skip RactorSpecSupport.skip_reason if RactorSpecSupport.skip_reason
     skip RactorSpecSupport::NOKOGIRI_BACKEND if Canon::XmlBackend.nokogiri?
 
     # The native-C14N probe memo is a class ivar on the main Ractor until

@@ -22,7 +22,7 @@ RACTOR_GUARD_DOCUMENT = %(<root><a>1</a></root>)
 
 RSpec.describe "the Nokogiri Ractor guard" do
   before do
-    skip RactorSpecSupport::UNSUPPORTED unless RactorSpecSupport.workers_supported?
+    skip RactorSpecSupport.skip_reason if RactorSpecSupport.skip_reason
   end
 
   describe "with CANON_XML_BACKEND=nokogiri" do

@@ -26,6 +26,16 @@ module RactorSpecSupport
                 "#{RUBY_VERSION} " \
                 "(#{MINIMUM_RUBY}+ required)".freeze
 
+  # A worker Ractor that triggers garbage collection hangs the process on
+  # Windows Ruby before 4.1: the Win32 Ractor scheduler barrier deadlocks
+  # (Ruby Bug #21537, fixed by the Ractor scheduler rewrite first shipped
+  # in Ruby 4.1.0). Skip every worker-Ractor example there.
+  WINDOWS_MINIMUM_RUBY = Gem::Version.new("4.1")
+
+  # The skip reason on Windows below WINDOWS_MINIMUM_RUBY.
+  WINDOWS_HANG = "worker Ractor GC hangs on Windows before Ruby 4.1 " \
+                 "(Ruby Bug #21537)"
+
   # Worker XML runs on the moxml/leptris lane; the Nokogiri engine is
   # main-Ractor-only by construction (canon#369), so the worker specs do
   # not apply while CANON_XML_BACKEND forces it.
@@ -33,9 +43,22 @@ module RactorSpecSupport
                      "(CANON_XML_BACKEND=nokogiri is main-Ractor-only)"
 
   class << self
-    # True where worker Ractors can load canon's lazily required constants.
+    # True where worker Ractors can spawn and join on this interpreter.
     def workers_supported?
-      defined?(::Ractor) && Gem::Version.new(RUBY_VERSION) >= MINIMUM_RUBY
+      defined?(::Ractor) && Gem::Version.new(RUBY_VERSION) >= MINIMUM_RUBY &&
+        !windows_hang?
+    end
+
+    # True on Windows before Ruby 4.1 (Ruby Bug #21537).
+    def windows_hang?
+      Gem.win_platform? && Gem::Version.new(RUBY_VERSION) < WINDOWS_MINIMUM_RUBY
+    end
+
+    # The reason a worker-Ractor example must skip here, or nil.
+    def skip_reason
+      return WINDOWS_HANG if windows_hang?
+
+      workers_supported? ? nil : UNSUPPORTED
     end
 
     # A worker's result — `Ractor#value` on Ruby 4.0+, `Ractor#take` on 3.x.
