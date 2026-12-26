@@ -20,7 +20,7 @@ require "support/ractor"
 # constant is now genuinely immutable.
 RSpec.describe "the XML lane's Ractor state" do
   before do
-    skip RactorSpecSupport::UNSUPPORTED unless RactorSpecSupport.workers_supported?
+    skip RactorSpecSupport.skip_reason if RactorSpecSupport.skip_reason
   end
 
   describe Canon::Xml::Context do

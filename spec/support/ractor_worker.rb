@@ -2,6 +2,7 @@
 
 require "open3"
 require "rbconfig"
+require "support/ractor"
 
 # Runs worker-Ractor examples in a child Ruby process: a process that has
 # spawned a Ractor can disturb later examples, and Ruby < 3.4 has no
@@ -18,6 +19,16 @@ require "rbconfig"
 module RactorWorkerSupport
   # Marker a worker script prints once its assertions held.
   RACTOR_OK = "RACTOR_OK"
+
+  # The child-process worker specs still run below MINIMUM_RUBY (their
+  # preamble preloads in the child's main Ractor), but not on Windows
+  # before 4.1, where a worker Ractor that triggers GC hangs (Ruby Bug
+  # #21537).
+  def self.included(base)
+    base.before do
+      skip RactorSpecSupport::WINDOWS_HANG if RactorSpecSupport.windows_hang?
+    end
+  end
 
   # Run +script+ — Ruby source with +canon+ already required and
   # {#worker_value} available — in a fresh Ruby process.
