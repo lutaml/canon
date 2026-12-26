@@ -17,6 +17,7 @@ Gemfile*.lock
 !README.adoc
 !CODE_OF_CONDUCT.md
 !CLAUDE.md
+!SECURITY.md
 /debug_*.rb
 !lib/canon/diff_formatter/debug_output.rb
 .rubocop-https*
