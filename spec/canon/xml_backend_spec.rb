@@ -50,7 +50,7 @@ RSpec.describe Canon::XmlBackend do
   describe "invalid CANON_XML_BACKEND" do
     around do |example|
       prev = ENV.fetch("CANON_XML_BACKEND", nil)
-      ENV["CANON_XML_BACKEND"] = "oga"
+      ENV["CANON_XML_BACKEND"] = "xmlstarlet"
       described_class.reset!
       example.run
       ENV["CANON_XML_BACKEND"] = prev
