@@ -57,6 +57,6 @@ we will help route them.
 
 Published advisories are listed under
 <https://github.com/moxml/canon/security/advisories> and cross-published
-as Ribose advisories at <https://open.ribose.com/security/advisories/>.
+as Ribose advisories at <https://www.ribose.com/security/advisories/>.
 
 No advisories have been published for canon.
